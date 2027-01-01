@@ -13,5 +13,6 @@ path = "src/main.rs"
 [dependencies]
 eframe = { workspace = true, features = ["wgpu", "accesskit"] }
 egui.workspace = true
+image.workspace = true
 bhojantra-core = { path = "../../crates/bhojantra-core" }
 bhojantra-ui = { path = "../../crates/bhojantra-ui" }

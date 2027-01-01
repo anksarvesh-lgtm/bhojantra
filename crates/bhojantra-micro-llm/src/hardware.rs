@@ -64,6 +64,27 @@ pub fn scan_serial_ports() -> Vec<SerialPortInfo> {
             }
         }
     }
+    #[cfg(target_os = "windows")]
+    {
+        if let Ok(out) = std::process::Command::new("reg")
+            .args(["query", r"HKLM\HARDWARE\DEVICEMAP\SERIALCOMM"])
+            .output()
+        {
+            if out.status.success() {
+                for line in String::from_utf8_lossy(&out.stdout).lines() {
+                    let parts: Vec<&str> = line.split_whitespace().collect();
+                    if let Some(&com) = parts.last() {
+                        if com.to_ascii_uppercase().starts_with("COM") {
+                            ports.push(SerialPortInfo {
+                                device_path: com.to_owned(),
+                                kind: "usb-serial".to_owned(),
+                            });
+                        }
+                    }
+                }
+            }
+        }
+    }
     ports.sort_by(|a, b| a.device_path.cmp(&b.device_path));
     ports
 }

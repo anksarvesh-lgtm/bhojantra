@@ -1,6 +1,33 @@
 //! Zero-dependency Windows resource compiler hook embedding `app.rc`,
 //! `app.manifest`, and the round `bhojantra.ico` into `bhojantra-windows.exe`.
 
+use std::path::PathBuf;
+
+fn find_rc_exe() -> PathBuf {
+    // Check default PATH first.
+    if std::process::Command::new("rc.exe")
+        .arg("/?")
+        .output()
+        .is_ok()
+    {
+        return PathBuf::from("rc.exe");
+    }
+    // Search standard Windows 10/11 SDK locations (e.g., GitHub Actions windows-latest).
+    let kits_root = PathBuf::from(r"C:\Program Files (x86)\Windows Kits\10\bin");
+    if let Ok(rd) = std::fs::read_dir(&kits_root) {
+        let mut versions: Vec<PathBuf> = rd
+            .flatten()
+            .map(|e| e.path().join("x64").join("rc.exe"))
+            .filter(|p| p.is_file())
+            .collect();
+        versions.sort();
+        if let Some(latest) = versions.pop() {
+            return latest;
+        }
+    }
+    PathBuf::from("rc.exe")
+}
+
 fn main() {
     let target_os = std::env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
     if target_os != "windows" {
@@ -15,7 +42,8 @@ fn main() {
     let res_path = format!("{out_dir}/bhojantra_app.res");
 
     let ok = if target_env == "msvc" {
-        std::process::Command::new("rc.exe")
+        let rc_bin = find_rc_exe();
+        std::process::Command::new(rc_bin)
             .args(["/nologo", &format!("/fo{res_path}"), "app.rc"])
             .status()
             .map(|s| s.success())

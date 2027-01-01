@@ -257,9 +257,10 @@ mod win32 {
         broadcast_setting_change();
 
         unsafe {
-            let fg = GetForegroundWindow();
-            if !fg.is_null() {
-                let _ = SetWindowDisplayAffinity(fg, if cfg.block_screen_capture { WDA_EXCLUDEFROMCAPTURE } else { WDA_NONE });
+            let saved = crate::openwa_windows::main_hwnd();
+            let target = if !saved.is_null() { saved } else { GetForegroundWindow() };
+            if !target.is_null() {
+                let _ = SetWindowDisplayAffinity(target, if cfg.block_screen_capture { WDA_EXCLUDEFROMCAPTURE } else { WDA_NONE });
             }
         }
 
@@ -297,9 +298,10 @@ mod win32 {
         }
         broadcast_setting_change();
         unsafe {
-            let fg = GetForegroundWindow();
-            if !fg.is_null() {
-                let _ = SetWindowDisplayAffinity(fg, WDA_NONE);
+            let saved = crate::openwa_windows::main_hwnd();
+            let target = if !saved.is_null() { saved } else { GetForegroundWindow() };
+            if !target.is_null() {
+                let _ = SetWindowDisplayAffinity(target, WDA_NONE);
             }
         }
         if failed == 0 {

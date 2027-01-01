@@ -148,6 +148,34 @@ pub fn push_order_notification(
                 .output();
         });
     }
+
+    #[cfg(target_os = "windows")]
+    if SYSTEM_NOTIFY_ENABLED.load(Ordering::Relaxed)
+        && std::env::var("BHOJANTRA_DISABLE_SYS_NOTIFY").as_deref() != Ok("1")
+    {
+        let esc = |s: &str| {
+            s.replace('&', "&amp;")
+                .replace('<', "&lt;")
+                .replace('>', "&gt;")
+                .replace('\'', "''")
+        };
+        let sys_title = esc(&title);
+        let sys_body = esc(&format!("{source} - {subtitle}"));
+        std::thread::spawn(move || {
+            let ps = format!(
+                "[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null; \
+                 $xml = [Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent([Windows.UI.Notifications.ToastTemplateType]::ToastText02); \
+                 $t = $xml.GetElementsByTagName('text'); \
+                 $t.Item(0).AppendChild($xml.CreateTextNode('{sys_title}')) | Out-Null; \
+                 $t.Item(1).AppendChild($xml.CreateTextNode('{sys_body}')) | Out-Null; \
+                 $toast = [Windows.UI.Notifications.ToastNotification]::new($xml); \
+                 [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('BHOJANTRA').Show($toast)"
+            );
+            let _ = std::process::Command::new("powershell")
+                .args(["-NoProfile", "-WindowStyle", "Hidden", "-Command", &ps])
+                .output();
+        });
+    }
 }
 
 /// Observes `state.orders` and raises a banner for every newly created POS/app order.
