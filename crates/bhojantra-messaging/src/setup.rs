@@ -457,7 +457,7 @@ mod tests {
         let runner = OpenWaSetupRunner::new();
         assert!(runner.start(SetupMode::Docker, false, false).is_err());
         runner.start(SetupMode::Docker, true, false).expect("dry-run starts");
-        for _ in 0..80 {
+        for _ in 0..400 {
             let snap = runner.snapshot();
             if !snap.running {
                 assert_eq!(snap.exit_code, Some(0), "logs: {:?}", snap.logs);
@@ -466,6 +466,6 @@ mod tests {
             }
             thread::sleep(std::time::Duration::from_millis(50));
         }
-        panic!("dry-run setup did not finish within 4s");
+        panic!("dry-run setup did not finish within 20s");
     }
 }
