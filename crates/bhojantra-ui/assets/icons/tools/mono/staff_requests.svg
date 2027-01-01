@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <g id="background"/>
+  <g id="symbol">
+    <path d="M 512 246 L 512 496" stroke="#FFFFFF" stroke-width="64" stroke-linecap="round"/>
+    <path d="M 398 398 L 512 512 L 626 398" fill="none" stroke="#FFFFFF" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 228 534 L 352 534 L 398 618 L 626 618 L 672 534 L 796 534 L 796 710 C 796 748 766 778 728 778 L 296 778 C 258 778 228 748 228 710 Z" fill="#FFFFFF"/>
+  </g>
+  <g id="highlight"/>
+</svg>

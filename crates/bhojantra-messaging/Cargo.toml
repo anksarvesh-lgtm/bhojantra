@@ -1,0 +1,13 @@
+[package]
+name = "bhojantra-messaging"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "BHOJANTRA desktop-only Messaging Gateway sidecar adapter (Windows & macOS only; excluded on Android)"
+
+[dependencies]
+bhojantra-core = { path = "../bhojantra-core" }
+bhojantra-print = { path = "../bhojantra-print" }
+serde.workspace = true
+serde_json.workspace = true

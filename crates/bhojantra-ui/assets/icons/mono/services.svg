@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <mask id="services_mask">
+      <rect x="0" y="0" width="1024" height="1024" fill="#FFFFFF"/>
+      <!-- Block 1 cutouts -->
+      <circle cx="328" cy="316" r="24" fill="#000000"/>
+      <rect x="526" y="302" width="192" height="28" rx="14" fill="#000000"/>
+      <!-- Block 2 cutouts -->
+      <circle cx="328" cy="512" r="24" fill="#000000"/>
+      <rect x="526" y="498" width="192" height="28" rx="14" fill="#000000"/>
+      <!-- Block 3 cutouts -->
+      <circle cx="328" cy="708" r="24" fill="#000000"/>
+      <rect x="526" y="694" width="192" height="28" rx="14" fill="#000000"/>
+    </mask>
+  </defs>
+  <g id="background"/>
+  <g id="symbol">
+    <g mask="url(#services_mask)">
+      <rect x="242" y="246" width="540" height="140" rx="38" fill="#FFFFFF"/>
+      <rect x="242" y="442" width="540" height="140" rx="38" fill="#FFFFFF"/>
+      <rect x="242" y="638" width="540" height="140" rx="38" fill="#FFFFFF"/>
+    </g>
+  </g>
+  <g id="highlight"/>
+</svg>

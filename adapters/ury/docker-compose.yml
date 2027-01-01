@@ -1,0 +1,54 @@
+services:
+  ury_db:
+    image: mariadb:10.6
+    container_name: bhojantra-ury-db
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: "${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in adapters/ury/.env}"
+    volumes:
+      - ury_db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  ury_redis:
+    image: redis:7-alpine
+    container_name: bhojantra-ury-redis
+    restart: unless-stopped
+    volumes:
+      - ury_redis:/data
+
+  ury:
+    # Isolated AGPL v3 URY Restaurant POS adapter boundary (Frappe/URY), loopback only.
+    image: "${URY_IMAGE:-frappe/erpnext:v15}"
+    container_name: bhojantra-ury-adapter
+    restart: unless-stopped
+    depends_on:
+      ury_db:
+        condition: service_healthy
+      ury_redis:
+        condition: service_started
+    ports:
+      - "127.0.0.1:8003:8000"
+    env_file:
+      - .env
+    volumes:
+      - ../../../ury:/workspace/ury:ro
+      - ury_sites:/home/frappe/frappe-bench/sites
+    security_opt:
+      - "no-new-privileges:true"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8000/api/method/ping || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  ury_db:
+  ury_redis:
+  ury_sites:

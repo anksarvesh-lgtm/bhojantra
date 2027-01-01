@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <mask id="pp_m"><rect x="0" y="0" width="1024" height="1024" fill="#FFFFFF"/><circle cx="512" cy="438" r="88" fill="#000000"/></mask>
+  </defs>
+  <g id="background"/>
+  <g id="symbol">
+    <path d="M 512 222 C 378 222 278 320 278 446 C 278 608 468 762 496 786 C 506 794 518 794 528 786 C 556 762 746 608 746 446 C 746 320 646 222 512 222 Z" fill="#FFFFFF" mask="url(#pp_m)"/>
+  </g>
+  <g id="highlight"/>
+</svg>

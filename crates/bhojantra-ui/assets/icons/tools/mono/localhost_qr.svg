@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <g id="background"/>
+  <g id="symbol">
+    <circle cx="512" cy="512" r="110" fill="#FFFFFF"/>
+    <circle cx="512" cy="512" r="228" fill="none" stroke="#FFFFFF" stroke-width="46" stroke-opacity="0.72"/>
+    <circle cx="512" cy="284" r="46" fill="#FFFFFF"/>
+    <circle cx="710" cy="626" r="46" fill="#FFFFFF"/>
+    <circle cx="314" cy="626" r="46" fill="#FFFFFF"/>
+  </g>
+  <g id="highlight"/>
+</svg>

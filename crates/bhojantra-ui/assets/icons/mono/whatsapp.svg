@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <mask id="wa_rear_mask">
+      <rect x="0" y="0" width="1024" height="1024" fill="#FFFFFF"/>
+      <path d="M 326 392 L 542 392 C 618 392 678 446 678 518 L 678 594 C 678 666 618 720 542 720 L 418 720 L 296 804 C 283 812 268 800 274 786 L 314 714 C 242 702 190 652 190 594 L 190 518 C 190 446 250 392 326 392 Z" fill="#000000" stroke="#000000" stroke-width="58" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <g id="background"/>
+  <g id="symbol">
+    <!-- Rear translucent bubble cleanly masked around front bubble so gradient shows through -->
+    <path d="M 488 260 L 692 260 C 760 260 812 312 812 378 L 812 492 C 812 558 760 610 692 610 L 686 610 L 742 692 C 749 702 739 714 728 709 L 604 610 L 488 610 C 420 610 368 558 368 492 L 368 378 C 368 312 420 260 488 260 Z" fill="#FFFFFF" fill-opacity="0.72" mask="url(#wa_rear_mask)"/>
+    <!-- Primary solid white chat bubble -->
+    <path d="M 326 392 L 542 392 C 618 392 678 446 678 518 L 678 594 C 678 666 618 720 542 720 L 418 720 L 296 804 C 283 812 268 800 274 786 L 314 714 C 242 702 190 652 190 594 L 190 518 C 190 446 250 392 326 392 Z" fill="#FFFFFF"/>
+  </g>
+  <g id="highlight"/>
+</svg>

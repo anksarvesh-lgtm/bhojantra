@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <g id="background"/>
+  <g id="symbol">
+    <!-- Single graceful curl of steam rising cleanly above the cup -->
+    <path d="M 488 372 C 446 330 456 292 490 272 C 524 252 532 222 500 198" fill="none" stroke="#FFFFFF" stroke-width="56" stroke-linecap="round"/>
+    <!-- Rounded open loop cup handle on right -->
+    <path d="M 656 462 L 700 462 C 774 462 774 608 700 608 L 638 608" fill="none" stroke="#FFFFFF" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Classic ceramic coffee cup bowl -->
+    <path d="M 272 426 L 688 426 C 702 426 710 436 709 450 L 700 568 C 690 668 608 712 480 712 C 352 712 270 668 260 568 L 251 450 C 250 436 258 426 272 426 Z" fill="#FFFFFF"/>
+    <!-- Clean horizontal saucer plate with gap -->
+    <rect x="234" y="750" width="492" height="58" rx="29" fill="#FFFFFF"/>
+  </g>
+  <g id="highlight"/>
+</svg>

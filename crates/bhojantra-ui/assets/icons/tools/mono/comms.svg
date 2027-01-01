@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <g id="background"/>
+  <g id="symbol">
+    <circle cx="512" cy="488" r="78" fill="#FFFFFF"/>
+    <path d="M 358 364 A 206 206 0 0 0 358 612" fill="none" stroke="#FFFFFF" stroke-width="50" stroke-linecap="round"/>
+    <path d="M 666 364 A 206 206 0 0 1 666 612" fill="none" stroke="#FFFFFF" stroke-width="50" stroke-linecap="round"/>
+    <path d="M 262 288 A 326 326 0 0 0 262 688" fill="none" stroke="#FFFFFF" stroke-opacity="0.72" stroke-width="46" stroke-linecap="round"/>
+    <path d="M 762 288 A 326 326 0 0 1 762 688" fill="none" stroke="#FFFFFF" stroke-opacity="0.72" stroke-width="46" stroke-linecap="round"/>
+    <path d="M 512 566 L 512 778" stroke="#FFFFFF" stroke-width="56" stroke-linecap="round"/>
+  </g>
+  <g id="highlight"/>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <mask id="ct_m"><rect x="0" y="0" width="1024" height="1024" fill="#FFFFFF"/><rect x="334" y="458" width="286" height="46" rx="23" fill="#000000"/><rect x="334" y="556" width="210" height="46" rx="23" fill="#000000"/></mask>
+  </defs>
+  <g id="background"/>
+  <g id="symbol">
+    <rect x="346" y="248" width="448" height="430" rx="50" fill="#FFFFFF" fill-opacity="0.62"/>
+    <rect x="234" y="348" width="486" height="430" rx="50" fill="#FFFFFF" mask="url(#ct_m)"/>
+  </g>
+  <g id="highlight"/>
+</svg>

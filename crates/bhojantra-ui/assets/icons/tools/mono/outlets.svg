@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <mask id="out_m"><rect x="0" y="0" width="1024" height="1024" fill="#FFFFFF"/><rect x="448" y="576" width="128" height="196" rx="26" fill="#000000"/></mask>
+  </defs>
+  <g id="background"/>
+  <g id="symbol">
+    <path d="M 244 260 L 780 260 L 824 416 C 824 456 792 486 752 486 C 722 486 696 468 686 442 C 674 468 648 486 618 486 C 588 486 562 468 552 442 C 540 468 514 486 484 486 C 454 486 428 468 418 442 C 406 468 380 486 350 486 C 310 486 278 456 278 416 L 200 416 Z" fill="#FFFFFF"/>
+    <rect x="272" y="486" width="480" height="284" rx="34" fill="#FFFFFF" mask="url(#out_m)"/>
+  </g>
+  <g id="highlight"/>
+</svg>

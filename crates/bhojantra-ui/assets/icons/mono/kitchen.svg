@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <g id="background"/>
+  <g id="symbol">
+    <!-- Rounded top lid knob -->
+    <rect x="448" y="246" width="128" height="58" rx="29" fill="#FFFFFF"/>
+    <!-- Domed lid with clean gap above pot rim -->
+    <path d="M 266 420 C 266 336 376 286 512 286 C 648 286 758 336 758 420 Z" fill="#FFFFFF"/>
+    <!-- Clean open loop handles (uniform 50px stroke, unmistakable open center) -->
+    <path d="M 284 494 L 224 494 C 188 494 188 596 224 596 L 284 596" fill="none" stroke="#FFFFFF" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 740 494 L 800 494 C 836 494 836 596 800 596 L 740 596" fill="none" stroke="#FFFFFF" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Broad smooth pot body with gently rounded rim corners -->
+    <path d="M 294 460 L 730 460 C 742 460 752 470 752 482 L 752 630 C 752 712 686 774 604 774 L 420 774 C 338 774 272 712 272 630 L 272 482 C 272 470 282 460 294 460 Z" fill="#FFFFFF"/>
+  </g>
+  <g id="highlight"/>
+</svg>

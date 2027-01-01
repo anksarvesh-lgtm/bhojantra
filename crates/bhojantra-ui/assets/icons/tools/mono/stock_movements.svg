@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <g id="background"/>
+  <g id="symbol">
+    <rect x="242" y="294" width="110" height="466" rx="30" fill="#FFFFFF" fill-opacity="0.72"/>
+    <rect x="456" y="424" width="110" height="336" rx="30" fill="#FFFFFF"/>
+    <rect x="670" y="294" width="110" height="466" rx="30" fill="#FFFFFF" fill-opacity="0.86"/>
+    <path d="M 416 368 L 512 246 L 608 368 Z" fill="#FFFFFF"/>
+  </g>
+  <g id="highlight"/>
+</svg>

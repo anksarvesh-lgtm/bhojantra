@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <mask id="pl_m"><rect x="0" y="0" width="1024" height="1024" fill="#FFFFFF"/><rect x="276" y="422" width="472" height="28" rx="14" fill="#000000"/><path d="M 616 614 L 616 574 C 616 544 634 526 658 526 C 682 526 700 544 700 574 L 700 614" fill="none" stroke="#000000" stroke-width="88" stroke-linecap="round"/><rect x="556" y="586" width="204" height="170" rx="42" fill="#000000"/></mask>
+  </defs>
+  <g id="background"/>
+  <g id="symbol">
+    <rect x="342" y="218" width="60" height="110" rx="30" fill="#FFFFFF"/>
+    <rect x="622" y="218" width="60" height="110" rx="30" fill="#FFFFFF"/>
+    <rect x="242" y="276" width="540" height="466" rx="56" fill="#FFFFFF" mask="url(#pl_m)"/>
+    <path d="M 616 618 L 616 576 C 616 550 634 532 658 532 C 682 532 700 550 700 576 L 700 618" fill="none" stroke="#FFFFFF" stroke-width="38" stroke-linecap="round"/>
+    <rect x="582" y="610" width="152" height="118" rx="28" fill="#FFFFFF"/>
+  </g>
+  <g id="highlight"/>
+</svg>

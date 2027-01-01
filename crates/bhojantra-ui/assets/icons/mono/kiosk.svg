@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <mask id="kiosk_mask">
+      <rect x="0" y="0" width="1024" height="1024" fill="#FFFFFF"/>
+      <!-- Clear screen window -->
+      <rect x="284" y="316" width="456" height="292" rx="22" fill="#000000"/>
+    </mask>
+    <mask id="kiosk_lock_mask">
+      <rect x="0" y="0" width="1024" height="1024" fill="#FFFFFF"/>
+      <!-- Crisp circular keyhole punched out of padlock -->
+      <circle cx="512" cy="500" r="18" fill="#000000"/>
+      <rect x="502" y="504" width="20" height="30" rx="10" fill="#000000"/>
+    </mask>
+  </defs>
+  <g id="background"/>
+  <g id="symbol">
+    <!-- Monitor bezel frame + pedestal stand -->
+    <g mask="url(#kiosk_mask)">
+      <rect x="228" y="260" width="568" height="404" rx="48" fill="#FFFFFF"/>
+    </g>
+    <rect x="466" y="652" width="92" height="72" fill="#FFFFFF"/>
+    <rect x="372" y="714" width="280" height="54" rx="27" fill="#FFFFFF"/>
+    <!-- Bold centered padlock inside screen -->
+    <path d="M 462 442 L 462 408 C 462 376 484 358 512 358 C 540 358 562 376 562 408 L 562 442" fill="none" stroke="#FFFFFF" stroke-width="38" stroke-linecap="round"/>
+    <rect x="424" y="438" width="176" height="132" rx="28" fill="#FFFFFF" mask="url(#kiosk_lock_mask)"/>
+  </g>
+  <g id="highlight"/>
+</svg>

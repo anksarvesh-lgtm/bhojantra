@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <mask id="sea_m"><rect x="0" y="0" width="1024" height="1024" fill="#FFFFFF"/><rect x="480" y="408" width="64" height="176" rx="32" fill="#000000"/><circle cx="512" cy="654" r="38" fill="#000000"/></mask>
+  </defs>
+  <g id="background"/>
+  <g id="symbol">
+    <path d="M 512 228 C 538 228 560 242 572 266 L 802 698 C 824 738 794 784 748 784 L 276 784 C 230 784 200 738 222 698 L 452 266 C 464 242 486 228 512 228 Z" fill="#FFFFFF" mask="url(#sea_m)"/>
+  </g>
+  <g id="highlight"/>
+</svg>

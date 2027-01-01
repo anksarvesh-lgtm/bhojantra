@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <mask id="accounts_mask">
+      <rect x="0" y="0" width="1024" height="1024" fill="#FFFFFF"/>
+      <!-- Clean vertical binding seam separating spine from cover -->
+      <rect x="372" y="232" width="32" height="560" fill="#000000"/>
+      <!-- Crisp ledger ruled lines on cover -->
+      <rect x="462" y="348" width="222" height="44" rx="22" fill="#000000"/>
+      <rect x="462" y="452" width="222" height="44" rx="22" fill="#000000"/>
+      <rect x="462" y="556" width="146" height="44" rx="22" fill="#000000"/>
+      <!-- Small bookmark notch on bottom edge -->
+      <path d="M 594 794 L 594 698 C 594 686 604 678 616 678 L 656 678 C 668 678 678 686 678 698 L 678 794 L 636 756 Z" fill="#000000"/>
+    </mask>
+  </defs>
+  <g id="background"/>
+  <g id="symbol">
+    <g mask="url(#accounts_mask)">
+      <!-- Bold bound portrait ledger book -->
+      <path d="M 304 236 L 714 236 C 742 236 764 258 764 286 L 764 738 C 764 766 742 788 714 788 L 304 788 C 278 788 258 768 258 742 L 258 282 C 258 256 278 236 304 236 Z" fill="#FFFFFF"/>
+    </g>
+  </g>
+  <g id="highlight"/>
+</svg>

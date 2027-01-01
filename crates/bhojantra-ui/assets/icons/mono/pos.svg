@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <mask id="pos_sym_mask">
+      <rect x="0" y="0" width="1024" height="1024" fill="#FFFFFF"/>
+      <!-- 3 bold keypad keys punched cleanly -->
+      <rect x="336" y="446" width="90" height="58" rx="20" fill="#000000"/>
+      <rect x="467" y="446" width="90" height="58" rx="20" fill="#000000"/>
+      <rect x="598" y="446" width="90" height="58" rx="20" fill="#000000"/>
+      <!-- Cash drawer pull handle punched cleanly -->
+      <rect x="424" y="684" width="176" height="36" rx="18" fill="#000000"/>
+    </mask>
+  </defs>
+  <g id="background"/>
+  <g id="symbol">
+    <g mask="url(#pos_sym_mask)">
+      <!-- Raised display screen hood -->
+      <rect x="322" y="254" width="234" height="106" rx="30" fill="#FFFFFF"/>
+      <!-- Stem neck -->
+      <rect x="407" y="346" width="64" height="62" rx="14" fill="#FFFFFF"/>
+      <!-- Clean receipt slip rising on right -->
+      <path d="M 602 406 L 602 278 A 24 24 0 0 1 626 254 L 696 254 A 24 24 0 0 1 720 278 L 720 406 Z" fill="#FFFFFF" fill-opacity="0.90"/>
+      <!-- Tapered register upper housing -->
+      <path d="M 278 446 C 278 408 308 380 346 380 L 678 380 C 716 380 746 408 746 446 L 766 566 C 766 584 752 598 734 598 L 290 598 C 272 598 258 584 258 566 Z" fill="#FFFFFF"/>
+      <!-- Wide cash drawer base -->
+      <rect x="236" y="630" width="552" height="144" rx="36" fill="#FFFFFF"/>
+    </g>
+  </g>
+  <g id="highlight"/>
+</svg>

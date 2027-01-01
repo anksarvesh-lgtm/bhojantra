@@ -1,0 +1,53 @@
+services:
+  openwa:
+    # Builds from read-only upstream OpenWA repo (MIT License) beside `native/`.
+    # Host binds loopback only (127.0.0.1:2785); container listens on 0.0.0.0:2785.
+    build:
+      context: ../../../OpenWA
+      dockerfile: Dockerfile
+    container_name: bhojantra-openwa-adapter
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:2785:2785"
+    env_file:
+      - .env
+    environment:
+      BIND_HOST: "0.0.0.0"
+      PORT: "2785"
+      API_MASTER_KEY: "${API_MASTER_KEY:-}"
+      ENGINE_TYPE: "${ENGINE_TYPE:-whatsapp-web.js}"
+      DATABASE_TYPE: "${DATABASE_TYPE:-sqlite}"
+      DATABASE_NAME: "./data/openwa.sqlite"
+      DATABASE_SYNCHRONIZE: "true"
+      AUTO_START_SESSIONS: "${AUTO_START_SESSIONS:-true}"
+      UPDATE_CHECK_ENABLED: "false"
+      STORAGE_TYPE: "local"
+      STORAGE_LOCAL_PATH: "./data/media"
+      SESSION_DATA_PATH: "./data/sessions"
+      PUPPETEER_HEADLESS: "true"
+      PUPPETEER_ARGS: "--no-sandbox,--disable-setuid-sandbox,--disable-dev-shm-usage,--disable-gpu"
+      REDIS_ENABLED: "false"
+      QUEUE_ENABLED: "false"
+      CACHE_ENABLED: "false"
+    volumes:
+      - openwa_data:/app/data
+    shm_size: "1gb"
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETUID
+      - SETGID
+      - FOWNER
+      - DAC_OVERRIDE
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:2785/api/health/ready || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+
+volumes:
+  openwa_data:

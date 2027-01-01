@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <mask id="sup_m"><rect x="0" y="0" width="1024" height="1024" fill="#FFFFFF"/><circle cx="348" cy="674" r="56" fill="#000000"/><circle cx="678" cy="674" r="56" fill="#000000"/></mask>
+  </defs>
+  <g id="background"/>
+  <g id="symbol">
+    <g mask="url(#sup_m)">
+      <rect x="202" y="346" width="388" height="316" rx="38" fill="#FFFFFF"/>
+      <path d="M 590 426 L 728 426 L 822 544 L 822 662 L 590 662 Z" fill="#FFFFFF" fill-opacity="0.90"/>
+    </g>
+    <circle cx="348" cy="674" r="64" fill="#FFFFFF"/>
+    <circle cx="678" cy="674" r="64" fill="#FFFFFF"/>
+  </g>
+  <g id="highlight"/>
+</svg>

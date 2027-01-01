@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <mask id="hr_rear_mask">
+      <rect x="0" y="0" width="1024" height="1024" fill="#FFFFFF"/>
+      <circle cx="414" cy="384" r="132" fill="#000000"/>
+      <path d="M 206 728 C 206 604 294 532 414 532 C 534 532 622 604 622 728 C 622 758 598 778 568 778 L 260 778 C 230 778 206 758 206 728 Z" fill="#000000" stroke="#000000" stroke-width="60" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <g id="background"/>
+  <g id="symbol">
+    <!-- Rear colleague (soft translucent white, masked around front silhouette) -->
+    <g fill="#FFFFFF" fill-opacity="0.72" mask="url(#hr_rear_mask)">
+      <circle cx="640" cy="354" r="86"/>
+      <path d="M 516 720 C 516 616 566 502 640 502 C 734 502 818 572 818 686 C 818 712 798 730 772 730 L 542 730 C 526 730 516 726 516 720 Z"/>
+    </g>
+    <!-- Primary front person silhouette -->
+    <circle cx="414" cy="384" r="102" fill="#FFFFFF"/>
+    <path d="M 206 728 C 206 604 294 532 414 532 C 534 532 622 604 622 728 C 622 758 598 778 568 778 L 260 778 C 230 778 206 758 206 728 Z" fill="#FFFFFF"/>
+  </g>
+  <g id="highlight"/>
+</svg>

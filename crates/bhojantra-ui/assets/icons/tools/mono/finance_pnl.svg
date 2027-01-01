@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <g id="background"/>
+  <g id="symbol">
+    <path d="M 244 636 L 420 470 L 542 560 L 760 332" fill="none" stroke="#FFFFFF" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 628 326 L 768 326 L 768 466" fill="none" stroke="#FFFFFF" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="234" y="726" width="556" height="56" rx="28" fill="#FFFFFF" fill-opacity="0.78"/>
+  </g>
+  <g id="highlight"/>
+</svg>

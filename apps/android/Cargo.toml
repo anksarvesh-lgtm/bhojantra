@@ -1,0 +1,21 @@
+[package]
+name = "bhojantra-android"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "BHOJANTRA native Android library (Rust + android-activity + GLES)"
+
+[lib]
+name = "bhojantra_android"
+crate-type = ["cdylib"]
+
+[dependencies]
+eframe = { workspace = true, features = ["glow", "android-native-activity"] }
+egui.workspace = true
+bhojantra-core = { path = "../../crates/bhojantra-core" }
+bhojantra-ui = { path = "../../crates/bhojantra-ui" }
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni-sys = "0.3.1"
+winit = { version = "0.30.13", default-features = false, features = ["android-native-activity"] }

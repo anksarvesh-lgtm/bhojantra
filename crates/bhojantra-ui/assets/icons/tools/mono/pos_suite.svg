@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <mask id="ps_m"><rect x="0" y="0" width="1024" height="1024" fill="#FFFFFF"/><rect x="330" y="376" width="364" height="272" rx="28" fill="#000000"/></mask>
+  </defs>
+  <g id="background"/>
+  <g id="symbol">
+    <rect x="252" y="294" width="520" height="436" rx="56" fill="#FFFFFF" mask="url(#ps_m)"/>
+    <rect x="380" y="428" width="264" height="72" rx="22" fill="#FFFFFF"/>
+    <circle cx="420" cy="566" r="32" fill="#FFFFFF"/>
+    <circle cx="512" cy="566" r="32" fill="#FFFFFF"/>
+    <circle cx="604" cy="566" r="32" fill="#FFFFFF"/>
+  </g>
+  <g id="highlight"/>
+</svg>

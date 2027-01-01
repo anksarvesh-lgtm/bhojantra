@@ -1,0 +1,20 @@
+# Unified BHOJANTRA One-App Service Environment (Loopback-Only Adapters)
+# Start one or all services with:
+#   python3 native/adapters/service_hub.py env-init
+#   docker compose -f native/adapters/docker-compose.all.yml --profile openwa up -d
+#   docker compose -f native/adapters/docker-compose.all.yml --profile all up -d
+#
+# Copyleft notice: HRMS/ERPNext (GPL v3), URY/OrderRestro (AGPL v3), OpenWA (MIT).
+# All services run strictly isolated over 127.0.0.1 HTTP/REST boundaries.
+
+include:
+  - path: ./openwa/docker-compose.yml
+    env_file: ./openwa/.env
+  - path: ./hrms/docker-compose.yml
+    env_file: ./hrms/.env
+  - path: ./erpnext/docker-compose.yml
+    env_file: ./erpnext/.env
+  - path: ./ury/docker-compose.yml
+    env_file: ./ury/.env
+  - path: ./orderrestro/docker-compose.yml
+    env_file: ./orderrestro/.env

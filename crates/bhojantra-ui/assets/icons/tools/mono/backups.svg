@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <mask id="bkp_m"><rect x="0" y="0" width="1024" height="1024" fill="#FFFFFF"/><rect x="316" y="618" width="176" height="46" rx="23" fill="#000000"/><circle cx="678" cy="641" r="28" fill="#000000"/></mask>
+  </defs>
+  <g id="background"/>
+  <g id="symbol">
+    <path d="M 512 232 L 512 480" stroke="#FFFFFF" stroke-width="64" stroke-linecap="round"/>
+    <path d="M 400 374 L 512 488 L 624 374" fill="none" stroke="#FFFFFF" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="242" y="536" width="540" height="214" rx="52" fill="#FFFFFF" mask="url(#bkp_m)"/>
+  </g>
+  <g id="highlight"/>
+</svg>

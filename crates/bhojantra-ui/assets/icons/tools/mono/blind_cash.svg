@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <mask id="bc_m"><rect x="0" y="0" width="1024" height="1024" fill="#FFFFFF"/><circle cx="512" cy="512" r="108" fill="#000000"/></mask>
+  </defs>
+  <g id="background"/>
+  <g id="symbol">
+    <path d="M 206 512 C 296 346 410 302 512 302 C 614 302 728 346 818 512 C 728 678 614 722 512 722 C 410 722 296 678 206 512 Z" fill="#FFFFFF" fill-opacity="0.80" mask="url(#bc_m)"/>
+    <path d="M 262 762 L 762 262" stroke="#FFFFFF" stroke-width="64" stroke-linecap="round"/>
+  </g>
+  <g id="highlight"/>
+</svg>

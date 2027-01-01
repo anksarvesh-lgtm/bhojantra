@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <mask id="hri_m"><rect x="0" y="0" width="1024" height="1024" fill="#FFFFFF"/><path d="M 244 352 L 512 544 L 780 352" fill="none" stroke="#000000" stroke-width="46" stroke-linejoin="round"/><circle cx="716" cy="676" r="128" fill="#000000"/></mask>    <mask id="hri_p_m"><rect x="0" y="0" width="1024" height="1024" fill="#FFFFFF"/><path d="M 716 626 L 716 726 M 666 676 L 766 676" stroke="#000000" stroke-width="34" stroke-linecap="round"/></mask>
+  </defs>
+  <g id="background"/>
+  <g id="symbol">
+    <rect x="226" y="316" width="572" height="392" rx="52" fill="#FFFFFF" mask="url(#hri_m)"/>
+    <circle cx="716" cy="676" r="98" fill="#FFFFFF" mask="url(#hri_p_m)"/>
+  </g>
+  <g id="highlight"/>
+</svg>

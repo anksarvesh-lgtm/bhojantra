@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <mask id="sac_m"><rect x="0" y="0" width="1024" height="1024" fill="#FFFFFF"/><circle cx="678" cy="616" r="142" fill="#000000"/><path d="M 678 616 L 812 750" stroke="#000000" stroke-width="112" stroke-linecap="round"/></mask>
+  </defs>
+  <g id="background"/>
+  <g id="symbol">
+    <g mask="url(#sac_m)">
+      <circle cx="430" cy="364" r="110" fill="#FFFFFF"/>
+      <path d="M 212 742 C 212 598 302 522 430 522 C 558 522 648 598 648 742 C 648 766 628 782 604 782 L 256 782 C 232 782 212 766 212 742 Z" fill="#FFFFFF"/>
+    </g>
+    <circle cx="654" cy="566" r="76" fill="none" stroke="#FFFFFF" stroke-width="46"/>
+    <path d="M 708 620 L 798 710 M 756 668 L 714 710 M 796 708 L 758 746" fill="none" stroke="#FFFFFF" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="highlight"/>
+</svg>

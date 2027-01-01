@@ -1,0 +1,1009 @@
+{
+  "total_unique_icons": 111,
+  "core_desktop_12": [
+    "app",
+    "pos",
+    "kitchen",
+    "menu_qr",
+    "bills",
+    "whatsapp",
+    "attendance",
+    "kiosk",
+    "services",
+    "settings",
+    "accounts",
+    "hr"
+  ],
+  "tools": [
+    {
+      "id": "overview",
+      "label": "Overview",
+      "group": "Founder \u00b7 Workspace",
+      "palette": "settings",
+      "svg": "tools/overview.svg",
+      "dark_svg": "tools/dark/overview.svg",
+      "mono_svg": "tools/mono/overview.svg",
+      "png_dir": "tools/png/overview"
+    },
+    {
+      "id": "role_views",
+      "label": "Role views",
+      "group": "Founder \u00b7 Workspace",
+      "palette": "att",
+      "svg": "tools/role_views.svg",
+      "dark_svg": "tools/dark/role_views.svg",
+      "mono_svg": "tools/mono/role_views.svg",
+      "png_dir": "tools/png/role_views"
+    },
+    {
+      "id": "approvals",
+      "label": "Approvals",
+      "group": "Founder \u00b7 Operations",
+      "palette": "ops",
+      "svg": "tools/approvals.svg",
+      "dark_svg": "tools/dark/approvals.svg",
+      "mono_svg": "tools/mono/approvals.svg",
+      "png_dir": "tools/png/approvals"
+    },
+    {
+      "id": "cash_counter",
+      "label": "Cash counter",
+      "group": "Founder \u00b7 Operations",
+      "palette": "pos",
+      "svg": "tools/cash_counter.svg",
+      "dark_svg": "tools/dark/cash_counter.svg",
+      "mono_svg": "tools/mono/cash_counter.svg",
+      "png_dir": "tools/png/cash_counter"
+    },
+    {
+      "id": "daily_sheets",
+      "label": "Daily sheets",
+      "group": "Founder \u00b7 Operations",
+      "palette": "bills",
+      "svg": "tools/daily_sheets.svg",
+      "dark_svg": "tools/dark/daily_sheets.svg",
+      "mono_svg": "tools/mono/daily_sheets.svg",
+      "png_dir": "tools/png/daily_sheets"
+    },
+    {
+      "id": "daily_ops_r2",
+      "label": "Daily ops & R2",
+      "group": "Founder \u00b7 Operations",
+      "palette": "services",
+      "svg": "tools/daily_ops_r2.svg",
+      "dark_svg": "tools/dark/daily_ops_r2.svg",
+      "mono_svg": "tools/mono/daily_ops_r2.svg",
+      "png_dir": "tools/png/daily_ops_r2"
+    },
+    {
+      "id": "menu_stock",
+      "label": "Menu & stock",
+      "group": "Founder \u00b7 Operations",
+      "palette": "menu",
+      "svg": "tools/menu_stock.svg",
+      "dark_svg": "tools/dark/menu_stock.svg",
+      "mono_svg": "tools/mono/menu_stock.svg",
+      "png_dir": "tools/png/menu_stock"
+    },
+    {
+      "id": "sop_tasks",
+      "label": "SOP tasks",
+      "group": "Founder \u00b7 Operations",
+      "palette": "ops",
+      "svg": "tools/sop_tasks.svg",
+      "dark_svg": "tools/dark/sop_tasks.svg",
+      "mono_svg": "tools/mono/sop_tasks.svg",
+      "png_dir": "tools/png/sop_tasks"
+    },
+    {
+      "id": "outlet_audits",
+      "label": "Outlet audits",
+      "group": "Founder \u00b7 Operations",
+      "palette": "ops",
+      "svg": "tools/outlet_audits.svg",
+      "dark_svg": "tools/dark/outlet_audits.svg",
+      "mono_svg": "tools/mono/outlet_audits.svg",
+      "png_dir": "tools/png/outlet_audits"
+    },
+    {
+      "id": "staff_attendance",
+      "label": "Staff attendance",
+      "group": "Founder \u00b7 Operations",
+      "palette": "att",
+      "svg": "tools/staff_attendance.svg",
+      "dark_svg": "tools/dark/staff_attendance.svg",
+      "mono_svg": "tools/mono/staff_attendance.svg",
+      "png_dir": "tools/png/staff_attendance"
+    },
+    {
+      "id": "agreements",
+      "label": "Agreements",
+      "group": "Founder \u00b7 Operations",
+      "palette": "bills",
+      "svg": "tools/agreements.svg",
+      "dark_svg": "tools/dark/agreements.svg",
+      "mono_svg": "tools/mono/agreements.svg",
+      "png_dir": "tools/png/agreements"
+    },
+    {
+      "id": "finance_pnl",
+      "label": "Finance & P&L",
+      "group": "Founder \u00b7 Finance",
+      "palette": "finance",
+      "svg": "tools/finance_pnl.svg",
+      "dark_svg": "tools/dark/finance_pnl.svg",
+      "mono_svg": "tools/mono/finance_pnl.svg",
+      "png_dir": "tools/png/finance_pnl"
+    },
+    {
+      "id": "sales_report",
+      "label": "Sales report",
+      "group": "Founder \u00b7 Finance",
+      "palette": "bills",
+      "svg": "tools/sales_report.svg",
+      "dark_svg": "tools/dark/sales_report.svg",
+      "mono_svg": "tools/mono/sales_report.svg",
+      "png_dir": "tools/png/sales_report"
+    },
+    {
+      "id": "royalties",
+      "label": "Royalties",
+      "group": "Founder \u00b7 Finance",
+      "palette": "finance",
+      "svg": "tools/royalties.svg",
+      "dark_svg": "tools/dark/royalties.svg",
+      "mono_svg": "tools/mono/royalties.svg",
+      "png_dir": "tools/png/royalties"
+    },
+    {
+      "id": "payroll_summary",
+      "label": "Payroll summary",
+      "group": "Founder \u00b7 Finance",
+      "palette": "hr",
+      "svg": "tools/payroll_summary.svg",
+      "dark_svg": "tools/dark/payroll_summary.svg",
+      "mono_svg": "tools/mono/payroll_summary.svg",
+      "png_dir": "tools/png/payroll_summary"
+    },
+    {
+      "id": "staff_roles",
+      "label": "Staff & roles",
+      "group": "Founder \u00b7 Admin",
+      "palette": "hr",
+      "svg": "tools/staff_roles.svg",
+      "dark_svg": "tools/dark/staff_roles.svg",
+      "mono_svg": "tools/mono/staff_roles.svg",
+      "png_dir": "tools/png/staff_roles"
+    },
+    {
+      "id": "outlets",
+      "label": "Outlets",
+      "group": "Founder \u00b7 Admin",
+      "palette": "settings",
+      "svg": "tools/outlets.svg",
+      "dark_svg": "tools/dark/outlets.svg",
+      "mono_svg": "tools/mono/outlets.svg",
+      "png_dir": "tools/png/outlets"
+    },
+    {
+      "id": "staff_accounts",
+      "label": "Staff Accounts",
+      "group": "Founder \u00b7 Admin",
+      "palette": "hr",
+      "svg": "tools/staff_accounts.svg",
+      "dark_svg": "tools/dark/staff_accounts.svg",
+      "mono_svg": "tools/mono/staff_accounts.svg",
+      "png_dir": "tools/png/staff_accounts"
+    },
+    {
+      "id": "staff_requests",
+      "label": "Staff Requests",
+      "group": "Founder \u00b7 Admin",
+      "palette": "ops",
+      "svg": "tools/staff_requests.svg",
+      "dark_svg": "tools/dark/staff_requests.svg",
+      "mono_svg": "tools/mono/staff_requests.svg",
+      "png_dir": "tools/png/staff_requests"
+    },
+    {
+      "id": "hr_payroll_runs",
+      "label": "HR & payroll runs",
+      "group": "Founder \u00b7 Admin",
+      "palette": "hr",
+      "svg": "tools/hr_payroll_runs.svg",
+      "dark_svg": "tools/dark/hr_payroll_runs.svg",
+      "mono_svg": "tools/mono/hr_payroll_runs.svg",
+      "png_dir": "tools/png/hr_payroll_runs"
+    },
+    {
+      "id": "control_center",
+      "label": "Control center",
+      "group": "Founder \u00b7 Admin",
+      "palette": "settings",
+      "svg": "tools/control_center.svg",
+      "dark_svg": "tools/dark/control_center.svg",
+      "mono_svg": "tools/mono/control_center.svg",
+      "png_dir": "tools/png/control_center"
+    },
+    {
+      "id": "receipt_branding",
+      "label": "Receipt branding",
+      "group": "Founder \u00b7 Admin",
+      "palette": "menu",
+      "svg": "tools/receipt_branding.svg",
+      "dark_svg": "tools/dark/receipt_branding.svg",
+      "mono_svg": "tools/mono/receipt_branding.svg",
+      "png_dir": "tools/png/receipt_branding"
+    },
+    {
+      "id": "audit_log",
+      "label": "Audit log",
+      "group": "Founder \u00b7 Admin",
+      "palette": "ops",
+      "svg": "tools/audit_log.svg",
+      "dark_svg": "tools/dark/audit_log.svg",
+      "mono_svg": "tools/mono/audit_log.svg",
+      "png_dir": "tools/png/audit_log"
+    },
+    {
+      "id": "backups_r2",
+      "label": "Backups & R2",
+      "group": "Founder \u00b7 Admin",
+      "palette": "services",
+      "svg": "tools/backups_r2.svg",
+      "dark_svg": "tools/dark/backups_r2.svg",
+      "mono_svg": "tools/mono/backups_r2.svg",
+      "png_dir": "tools/png/backups_r2"
+    },
+    {
+      "id": "devices",
+      "label": "Devices",
+      "group": "Founder \u00b7 Admin",
+      "palette": "kiosk",
+      "svg": "tools/devices.svg",
+      "dark_svg": "tools/dark/devices.svg",
+      "mono_svg": "tools/mono/devices.svg",
+      "png_dir": "tools/png/devices"
+    },
+    {
+      "id": "my_profile",
+      "label": "My Profile",
+      "group": "Founder \u00b7 Admin",
+      "palette": "hr",
+      "svg": "tools/my_profile.svg",
+      "dark_svg": "tools/dark/my_profile.svg",
+      "mono_svg": "tools/mono/my_profile.svg",
+      "png_dir": "tools/png/my_profile"
+    },
+    {
+      "id": "onboarding_records",
+      "label": "Onboarding Records",
+      "group": "Founder \u00b7 Onboarding",
+      "palette": "ops",
+      "svg": "tools/onboarding_records.svg",
+      "dark_svg": "tools/dark/onboarding_records.svg",
+      "mono_svg": "tools/mono/onboarding_records.svg",
+      "png_dir": "tools/png/onboarding_records"
+    },
+    {
+      "id": "orders",
+      "label": "Orders",
+      "group": "POS \u00b7 Floor",
+      "palette": "pos",
+      "svg": "tools/orders.svg",
+      "dark_svg": "tools/dark/orders.svg",
+      "mono_svg": "tools/mono/orders.svg",
+      "png_dir": "tools/png/orders"
+    },
+    {
+      "id": "catalog",
+      "label": "Menu Catalog",
+      "group": "POS \u00b7 Operations",
+      "palette": "menu",
+      "svg": "tools/catalog.svg",
+      "dark_svg": "tools/dark/catalog.svg",
+      "mono_svg": "tools/mono/catalog.svg",
+      "png_dir": "tools/png/catalog"
+    },
+    {
+      "id": "tables_rooms",
+      "label": "Tables & Rooms",
+      "group": "POS \u00b7 Floor",
+      "palette": "floor",
+      "svg": "tools/tables_rooms.svg",
+      "dark_svg": "tools/dark/tables_rooms.svg",
+      "mono_svg": "tools/mono/tables_rooms.svg",
+      "png_dir": "tools/png/tables_rooms"
+    },
+    {
+      "id": "dining_tables",
+      "label": "Dining Tables",
+      "group": "Tables \u00b7 Tab",
+      "palette": "floor",
+      "svg": "tools/dining_tables.svg",
+      "dark_svg": "tools/dark/dining_tables.svg",
+      "mono_svg": "tools/mono/dining_tables.svg",
+      "png_dir": "tools/png/dining_tables"
+    },
+    {
+      "id": "guest_rooms",
+      "label": "Guest Rooms",
+      "group": "Tables \u00b7 Tab",
+      "palette": "floor",
+      "svg": "tools/guest_rooms.svg",
+      "dark_svg": "tools/dark/guest_rooms.svg",
+      "mono_svg": "tools/mono/guest_rooms.svg",
+      "png_dir": "tools/png/guest_rooms"
+    },
+    {
+      "id": "pickup_points",
+      "label": "Pickup Points",
+      "group": "Tables \u00b7 Tab",
+      "palette": "floor",
+      "svg": "tools/pickup_points.svg",
+      "dark_svg": "tools/dark/pickup_points.svg",
+      "mono_svg": "tools/mono/pickup_points.svg",
+      "png_dir": "tools/png/pickup_points"
+    },
+    {
+      "id": "qr_log",
+      "label": "QR Log",
+      "group": "Tables \u00b7 Tab",
+      "palette": "menu",
+      "svg": "tools/qr_log.svg",
+      "dark_svg": "tools/dark/qr_log.svg",
+      "mono_svg": "tools/mono/qr_log.svg",
+      "png_dir": "tools/png/qr_log"
+    },
+    {
+      "id": "kds_bar",
+      "label": "Bar Station",
+      "group": "KDS \u00b7 Tab",
+      "palette": "kitchen",
+      "svg": "tools/kds_bar.svg",
+      "dark_svg": "tools/dark/kds_bar.svg",
+      "mono_svg": "tools/mono/kds_bar.svg",
+      "png_dir": "tools/png/kds_bar"
+    },
+    {
+      "id": "kds_all_queues",
+      "label": "All Queues",
+      "group": "KDS \u00b7 Tab",
+      "palette": "kitchen",
+      "svg": "tools/kds_all_queues.svg",
+      "dark_svg": "tools/dark/kds_all_queues.svg",
+      "mono_svg": "tools/mono/kds_all_queues.svg",
+      "png_dir": "tools/png/kds_all_queues"
+    },
+    {
+      "id": "inventory",
+      "label": "Inventory & Stock",
+      "group": "POS \u00b7 Operations",
+      "palette": "inventory",
+      "svg": "tools/inventory.svg",
+      "dark_svg": "tools/dark/inventory.svg",
+      "mono_svg": "tools/mono/inventory.svg",
+      "png_dir": "tools/png/inventory"
+    },
+    {
+      "id": "stock_expiry",
+      "label": "Stock & Expiry",
+      "group": "Inventory \u00b7 Tab",
+      "palette": "inventory",
+      "svg": "tools/stock_expiry.svg",
+      "dark_svg": "tools/dark/stock_expiry.svg",
+      "mono_svg": "tools/mono/stock_expiry.svg",
+      "png_dir": "tools/png/stock_expiry"
+    },
+    {
+      "id": "stock_transfers",
+      "label": "Stock Transfers",
+      "group": "Inventory \u00b7 Tab",
+      "palette": "inventory",
+      "svg": "tools/stock_transfers.svg",
+      "dark_svg": "tools/dark/stock_transfers.svg",
+      "mono_svg": "tools/mono/stock_transfers.svg",
+      "png_dir": "tools/png/stock_transfers"
+    },
+    {
+      "id": "suppliers",
+      "label": "Suppliers",
+      "group": "Inventory \u00b7 Tab",
+      "palette": "inventory",
+      "svg": "tools/suppliers.svg",
+      "dark_svg": "tools/dark/suppliers.svg",
+      "mono_svg": "tools/mono/suppliers.svg",
+      "png_dir": "tools/png/suppliers"
+    },
+    {
+      "id": "purchase_orders",
+      "label": "Purchase Orders",
+      "group": "Inventory \u00b7 Tab",
+      "palette": "inventory",
+      "svg": "tools/purchase_orders.svg",
+      "dark_svg": "tools/dark/purchase_orders.svg",
+      "mono_svg": "tools/mono/purchase_orders.svg",
+      "png_dir": "tools/png/purchase_orders"
+    },
+    {
+      "id": "stock_movements",
+      "label": "Movements",
+      "group": "Inventory \u00b7 Tab",
+      "palette": "inventory",
+      "svg": "tools/stock_movements.svg",
+      "dark_svg": "tools/dark/stock_movements.svg",
+      "mono_svg": "tools/mono/stock_movements.svg",
+      "png_dir": "tools/png/stock_movements"
+    },
+    {
+      "id": "stock_expiry_alerts",
+      "label": "Stock & Expiry Alerts",
+      "group": "Reports \u00b7 Tab",
+      "palette": "amber",
+      "svg": "tools/stock_expiry_alerts.svg",
+      "dark_svg": "tools/dark/stock_expiry_alerts.svg",
+      "mono_svg": "tools/mono/stock_expiry_alerts.svg",
+      "png_dir": "tools/png/stock_expiry_alerts"
+    },
+    {
+      "id": "budgets",
+      "label": "Budgets",
+      "group": "Finance \u00b7 Tab",
+      "palette": "finance",
+      "svg": "tools/budgets.svg",
+      "dark_svg": "tools/dark/budgets.svg",
+      "mono_svg": "tools/mono/budgets.svg",
+      "png_dir": "tools/png/budgets"
+    },
+    {
+      "id": "payables_ar",
+      "label": "Payables / AR",
+      "group": "Finance \u00b7 Tab",
+      "palette": "finance",
+      "svg": "tools/payables_ar.svg",
+      "dark_svg": "tools/dark/payables_ar.svg",
+      "mono_svg": "tools/mono/payables_ar.svg",
+      "png_dir": "tools/png/payables_ar"
+    },
+    {
+      "id": "period_locks",
+      "label": "Period Locks",
+      "group": "Finance \u00b7 Tab",
+      "palette": "finance",
+      "svg": "tools/period_locks.svg",
+      "dark_svg": "tools/dark/period_locks.svg",
+      "mono_svg": "tools/mono/period_locks.svg",
+      "png_dir": "tools/png/period_locks"
+    },
+    {
+      "id": "expense_types",
+      "label": "Expense Types",
+      "group": "Finance \u00b7 Tab",
+      "palette": "finance",
+      "svg": "tools/expense_types.svg",
+      "dark_svg": "tools/dark/expense_types.svg",
+      "mono_svg": "tools/mono/expense_types.svg",
+      "png_dir": "tools/png/expense_types"
+    },
+    {
+      "id": "erp_adapter",
+      "label": "ERPNext Adapter",
+      "group": "Finance \u00b7 Tab",
+      "palette": "services",
+      "svg": "tools/erp_adapter.svg",
+      "dark_svg": "tools/dark/erp_adapter.svg",
+      "mono_svg": "tools/mono/erp_adapter.svg",
+      "png_dir": "tools/png/erp_adapter"
+    },
+    {
+      "id": "gst_report",
+      "label": "GST (CGST / SGST)",
+      "group": "Reports \u00b7 Tab",
+      "palette": "bills",
+      "svg": "tools/gst_report.svg",
+      "dark_svg": "tools/dark/gst_report.svg",
+      "mono_svg": "tools/mono/gst_report.svg",
+      "png_dir": "tools/png/gst_report"
+    },
+    {
+      "id": "franchise",
+      "label": "Franchise",
+      "group": "POS \u00b7 Growth",
+      "palette": "finance",
+      "svg": "tools/franchise.svg",
+      "dark_svg": "tools/dark/franchise.svg",
+      "mono_svg": "tools/mono/franchise.svg",
+      "png_dir": "tools/png/franchise"
+    },
+    {
+      "id": "franchise_partners",
+      "label": "Partners",
+      "group": "Franchise \u00b7 Tab",
+      "palette": "finance",
+      "svg": "tools/franchise_partners.svg",
+      "dark_svg": "tools/dark/franchise_partners.svg",
+      "mono_svg": "tools/mono/franchise_partners.svg",
+      "png_dir": "tools/png/franchise_partners"
+    },
+    {
+      "id": "franchise_leads",
+      "label": "Leads",
+      "group": "Franchise \u00b7 Tab",
+      "palette": "finance",
+      "svg": "tools/franchise_leads.svg",
+      "dark_svg": "tools/dark/franchise_leads.svg",
+      "mono_svg": "tools/mono/franchise_leads.svg",
+      "png_dir": "tools/png/franchise_leads"
+    },
+    {
+      "id": "tax_currency",
+      "label": "Tax & Currency",
+      "group": "Settings \u00b7 Tab",
+      "palette": "finance",
+      "svg": "tools/tax_currency.svg",
+      "dark_svg": "tools/dark/tax_currency.svg",
+      "mono_svg": "tools/mono/tax_currency.svg",
+      "png_dir": "tools/png/tax_currency"
+    },
+    {
+      "id": "staff_portal",
+      "label": "Staff Portal",
+      "group": "POS \u00b7 People",
+      "palette": "hr",
+      "svg": "tools/staff_portal.svg",
+      "dark_svg": "tools/dark/staff_portal.svg",
+      "mono_svg": "tools/mono/staff_portal.svg",
+      "png_dir": "tools/png/staff_portal"
+    },
+    {
+      "id": "shift_qr",
+      "label": "Shift & QR",
+      "group": "Staff \u00b7 Tab",
+      "palette": "att",
+      "svg": "tools/shift_qr.svg",
+      "dark_svg": "tools/dark/shift_qr.svg",
+      "mono_svg": "tools/mono/shift_qr.svg",
+      "png_dir": "tools/png/shift_qr"
+    },
+    {
+      "id": "blind_cash",
+      "label": "Blind Cash",
+      "group": "Staff \u00b7 Tab",
+      "palette": "pos",
+      "svg": "tools/blind_cash.svg",
+      "dark_svg": "tools/dark/blind_cash.svg",
+      "mono_svg": "tools/mono/blind_cash.svg",
+      "png_dir": "tools/png/blind_cash"
+    },
+    {
+      "id": "leaves_payslips",
+      "label": "Leaves & Payslips",
+      "group": "Staff \u00b7 Tab",
+      "palette": "hr",
+      "svg": "tools/leaves_payslips.svg",
+      "dark_svg": "tools/dark/leaves_payslips.svg",
+      "mono_svg": "tools/mono/leaves_payslips.svg",
+      "png_dir": "tools/png/leaves_payslips"
+    },
+    {
+      "id": "onboarding_kyc",
+      "label": "Onboarding KYC",
+      "group": "Staff \u00b7 Tab",
+      "palette": "ops",
+      "svg": "tools/onboarding_kyc.svg",
+      "dark_svg": "tools/dark/onboarding_kyc.svg",
+      "mono_svg": "tools/mono/onboarding_kyc.svg",
+      "png_dir": "tools/png/onboarding_kyc"
+    },
+    {
+      "id": "hr_directory",
+      "label": "Directory",
+      "group": "HR \u00b7 Tab",
+      "palette": "hr",
+      "svg": "tools/hr_directory.svg",
+      "dark_svg": "tools/dark/hr_directory.svg",
+      "mono_svg": "tools/mono/hr_directory.svg",
+      "png_dir": "tools/png/hr_directory"
+    },
+    {
+      "id": "hr_shifts_leaves",
+      "label": "Shifts & Leaves",
+      "group": "HR \u00b7 Tab",
+      "palette": "hr",
+      "svg": "tools/hr_shifts_leaves.svg",
+      "dark_svg": "tools/dark/hr_shifts_leaves.svg",
+      "mono_svg": "tools/mono/hr_shifts_leaves.svg",
+      "png_dir": "tools/png/hr_shifts_leaves"
+    },
+    {
+      "id": "hr_warnings",
+      "label": "Warnings",
+      "group": "HR \u00b7 Tab",
+      "palette": "amber",
+      "svg": "tools/hr_warnings.svg",
+      "dark_svg": "tools/dark/hr_warnings.svg",
+      "mono_svg": "tools/mono/hr_warnings.svg",
+      "png_dir": "tools/png/hr_warnings"
+    },
+    {
+      "id": "hr_invites_kds",
+      "label": "Invites & KDS",
+      "group": "HR \u00b7 Tab",
+      "palette": "hr",
+      "svg": "tools/hr_invites_kds.svg",
+      "dark_svg": "tools/dark/hr_invites_kds.svg",
+      "mono_svg": "tools/mono/hr_invites_kds.svg",
+      "png_dir": "tools/png/hr_invites_kds"
+    },
+    {
+      "id": "hr_reports",
+      "label": "HR Reports",
+      "group": "HR \u00b7 Tab",
+      "palette": "hr",
+      "svg": "tools/hr_reports.svg",
+      "dark_svg": "tools/dark/hr_reports.svg",
+      "mono_svg": "tools/mono/hr_reports.svg",
+      "png_dir": "tools/png/hr_reports"
+    },
+    {
+      "id": "comms",
+      "label": "Comms & Sync",
+      "group": "POS \u00b7 System",
+      "palette": "comms",
+      "svg": "tools/comms.svg",
+      "dark_svg": "tools/dark/comms.svg",
+      "mono_svg": "tools/mono/comms.svg",
+      "png_dir": "tools/png/comms"
+    },
+    {
+      "id": "comms_templates",
+      "label": "Templates",
+      "group": "Comms \u00b7 Tab",
+      "palette": "comms",
+      "svg": "tools/comms_templates.svg",
+      "dark_svg": "tools/dark/comms_templates.svg",
+      "mono_svg": "tools/mono/comms_templates.svg",
+      "png_dir": "tools/png/comms_templates"
+    },
+    {
+      "id": "comms_outbox",
+      "label": "Outbox",
+      "group": "Comms \u00b7 Tab",
+      "palette": "comms",
+      "svg": "tools/comms_outbox.svg",
+      "dark_svg": "tools/dark/comms_outbox.svg",
+      "mono_svg": "tools/mono/comms_outbox.svg",
+      "png_dir": "tools/png/comms_outbox"
+    },
+    {
+      "id": "comms_alerts",
+      "label": "Alerts",
+      "group": "Comms \u00b7 Tab",
+      "palette": "comms",
+      "svg": "tools/comms_alerts.svg",
+      "dark_svg": "tools/dark/comms_alerts.svg",
+      "mono_svg": "tools/mono/comms_alerts.svg",
+      "png_dir": "tools/png/comms_alerts"
+    },
+    {
+      "id": "realtime_feed",
+      "label": "Realtime Feed",
+      "group": "Ops \u00b7 Tab",
+      "palette": "comms",
+      "svg": "tools/realtime_feed.svg",
+      "dark_svg": "tools/dark/realtime_feed.svg",
+      "mono_svg": "tools/mono/realtime_feed.svg",
+      "png_dir": "tools/png/realtime_feed"
+    },
+    {
+      "id": "modules_optin",
+      "label": "Modules & Opt-In",
+      "group": "Settings \u00b7 Tab",
+      "palette": "services",
+      "svg": "tools/modules_optin.svg",
+      "dark_svg": "tools/dark/modules_optin.svg",
+      "mono_svg": "tools/mono/modules_optin.svg",
+      "png_dir": "tools/png/modules_optin"
+    },
+    {
+      "id": "general_settings",
+      "label": "General",
+      "group": "Settings \u00b7 Tab",
+      "palette": "settings",
+      "svg": "tools/general_settings.svg",
+      "dark_svg": "tools/dark/general_settings.svg",
+      "mono_svg": "tools/mono/general_settings.svg",
+      "png_dir": "tools/png/general_settings"
+    },
+    {
+      "id": "appearance",
+      "label": "Appearance",
+      "group": "Settings \u00b7 Tab",
+      "palette": "settings",
+      "svg": "tools/appearance.svg",
+      "dark_svg": "tools/dark/appearance.svg",
+      "mono_svg": "tools/mono/appearance.svg",
+      "png_dir": "tools/png/appearance"
+    },
+    {
+      "id": "printing",
+      "label": "Printing",
+      "group": "Settings \u00b7 Tab",
+      "palette": "bills",
+      "svg": "tools/printing.svg",
+      "dark_svg": "tools/dark/printing.svg",
+      "mono_svg": "tools/mono/printing.svg",
+      "png_dir": "tools/png/printing"
+    },
+    {
+      "id": "digital_menu",
+      "label": "Digital Menu",
+      "group": "Settings \u00b7 Tab",
+      "palette": "menu",
+      "svg": "tools/digital_menu.svg",
+      "dark_svg": "tools/dark/digital_menu.svg",
+      "mono_svg": "tools/mono/digital_menu.svg",
+      "png_dir": "tools/png/digital_menu"
+    },
+    {
+      "id": "security_roles",
+      "label": "Security & Roles",
+      "group": "Settings \u00b7 Tab",
+      "palette": "att",
+      "svg": "tools/security_roles.svg",
+      "dark_svg": "tools/dark/security_roles.svg",
+      "mono_svg": "tools/mono/security_roles.svg",
+      "png_dir": "tools/png/security_roles"
+    },
+    {
+      "id": "languages_rtl",
+      "label": "Languages / RTL",
+      "group": "Settings \u00b7 Tab",
+      "palette": "settings",
+      "svg": "tools/languages_rtl.svg",
+      "dark_svg": "tools/dark/languages_rtl.svg",
+      "mono_svg": "tools/mono/languages_rtl.svg",
+      "png_dir": "tools/png/languages_rtl"
+    },
+    {
+      "id": "micro_llm",
+      "label": "AI / Voice",
+      "group": "Settings \u00b7 Tab",
+      "palette": "services",
+      "svg": "tools/micro_llm.svg",
+      "dark_svg": "tools/dark/micro_llm.svg",
+      "mono_svg": "tools/mono/micro_llm.svg",
+      "png_dir": "tools/png/micro_llm"
+    },
+    {
+      "id": "backups",
+      "label": "Backups",
+      "group": "Settings \u00b7 Tab",
+      "palette": "services",
+      "svg": "tools/backups.svg",
+      "dark_svg": "tools/dark/backups.svg",
+      "mono_svg": "tools/mono/backups.svg",
+      "png_dir": "tools/png/backups"
+    },
+    {
+      "id": "help_support",
+      "label": "Help & Report",
+      "group": "Settings \u00b7 Tab",
+      "palette": "settings",
+      "svg": "tools/help_support.svg",
+      "dark_svg": "tools/dark/help_support.svg",
+      "mono_svg": "tools/mono/help_support.svg",
+      "png_dir": "tools/png/help_support"
+    },
+    {
+      "id": "pin_devices",
+      "label": "PIN & Devices",
+      "group": "Staff \u00b7 Tab",
+      "palette": "kiosk",
+      "svg": "tools/pin_devices.svg",
+      "dark_svg": "tools/dark/pin_devices.svg",
+      "mono_svg": "tools/mono/pin_devices.svg",
+      "png_dir": "tools/png/pin_devices"
+    },
+    {
+      "id": "auth_login",
+      "label": "Staff Sign In",
+      "group": "Auth \u00b7 Screen",
+      "palette": "att",
+      "svg": "tools/auth_login.svg",
+      "dark_svg": "tools/dark/auth_login.svg",
+      "mono_svg": "tools/mono/auth_login.svg",
+      "png_dir": "tools/png/auth_login"
+    },
+    {
+      "id": "auth_pin",
+      "label": "Employee PIN",
+      "group": "Auth \u00b7 Screen",
+      "palette": "att",
+      "svg": "tools/auth_pin.svg",
+      "dark_svg": "tools/dark/auth_pin.svg",
+      "mono_svg": "tools/mono/auth_pin.svg",
+      "png_dir": "tools/png/auth_pin"
+    },
+    {
+      "id": "auth_two_factor",
+      "label": "2FA Code",
+      "group": "Auth \u00b7 Screen",
+      "palette": "att",
+      "svg": "tools/auth_two_factor.svg",
+      "dark_svg": "tools/dark/auth_two_factor.svg",
+      "mono_svg": "tools/mono/auth_two_factor.svg",
+      "png_dir": "tools/png/auth_two_factor"
+    },
+    {
+      "id": "auth_invite",
+      "label": "Invite Signup",
+      "group": "Auth \u00b7 Screen",
+      "palette": "att",
+      "svg": "tools/auth_invite.svg",
+      "dark_svg": "tools/dark/auth_invite.svg",
+      "mono_svg": "tools/mono/auth_invite.svg",
+      "png_dir": "tools/png/auth_invite"
+    },
+    {
+      "id": "pos_suite",
+      "label": "Point of Sale Suite",
+      "group": "POS \u00b7 Core",
+      "palette": "pos",
+      "svg": "tools/pos_suite.svg",
+      "dark_svg": "tools/dark/pos_suite.svg",
+      "mono_svg": "tools/mono/pos_suite.svg",
+      "png_dir": "tools/png/pos_suite"
+    },
+    {
+      "id": "whatsapp_orders",
+      "label": "WhatsApp Order",
+      "group": "QR \u00b7 Ordering",
+      "palette": "comms",
+      "svg": "tools/whatsapp_orders.svg",
+      "dark_svg": "tools/dark/whatsapp_orders.svg",
+      "mono_svg": "tools/mono/whatsapp_orders.svg",
+      "png_dir": "tools/png/whatsapp_orders"
+    },
+    {
+      "id": "face_enroll",
+      "label": "Live Face Enroll",
+      "group": "Attendance \u00b7 App",
+      "palette": "att",
+      "svg": "tools/face_enroll.svg",
+      "dark_svg": "tools/dark/face_enroll.svg",
+      "mono_svg": "tools/mono/face_enroll.svg",
+      "png_dir": "tools/png/face_enroll"
+    },
+    {
+      "id": "thermal_kot",
+      "label": "KOT Print Queue",
+      "group": "Kitchen \u00b7 Print",
+      "palette": "kitchen",
+      "svg": "tools/thermal_kot.svg",
+      "dark_svg": "tools/dark/thermal_kot.svg",
+      "mono_svg": "tools/mono/thermal_kot.svg",
+      "png_dir": "tools/png/thermal_kot"
+    },
+    {
+      "id": "service_hub",
+      "label": "Service Hub Stack",
+      "group": "Services \u00b7 Stack",
+      "palette": "services",
+      "svg": "tools/service_hub.svg",
+      "dark_svg": "tools/dark/service_hub.svg",
+      "mono_svg": "tools/mono/service_hub.svg",
+      "png_dir": "tools/png/service_hub"
+    },
+    {
+      "id": "split_bill",
+      "label": "Split Bill",
+      "group": "POS \u00b7 Checkout",
+      "palette": "pos",
+      "svg": "tools/split_bill.svg",
+      "dark_svg": "tools/dark/split_bill.svg",
+      "mono_svg": "tools/mono/split_bill.svg",
+      "png_dir": "tools/png/split_bill"
+    },
+    {
+      "id": "coupons",
+      "label": "Coupons & Discounts",
+      "group": "POS \u00b7 Checkout",
+      "palette": "amber",
+      "svg": "tools/coupons.svg",
+      "dark_svg": "tools/dark/coupons.svg",
+      "mono_svg": "tools/mono/coupons.svg",
+      "png_dir": "tools/png/coupons"
+    },
+    {
+      "id": "tips",
+      "label": "Customer Tips",
+      "group": "POS \u00b7 Checkout",
+      "palette": "pos",
+      "svg": "tools/tips.svg",
+      "dark_svg": "tools/dark/tips.svg",
+      "mono_svg": "tools/mono/tips.svg",
+      "png_dir": "tools/png/tips"
+    },
+    {
+      "id": "localhost_qr",
+      "label": "Localhost Server",
+      "group": "QR \u00b7 Ordering",
+      "palette": "services",
+      "svg": "tools/localhost_qr.svg",
+      "dark_svg": "tools/dark/localhost_qr.svg",
+      "mono_svg": "tools/mono/localhost_qr.svg",
+      "png_dir": "tools/png/localhost_qr"
+    },
+    {
+      "id": "sheets_sync",
+      "label": "Google Sheets Sync",
+      "group": "Integrations",
+      "palette": "comms",
+      "svg": "tools/sheets_sync.svg",
+      "dark_svg": "tools/dark/sheets_sync.svg",
+      "mono_svg": "tools/mono/sheets_sync.svg",
+      "png_dir": "tools/png/sheets_sync"
+    },
+    {
+      "id": "razorpay_upi",
+      "label": "UPI / Payments",
+      "group": "Integrations",
+      "palette": "finance",
+      "svg": "tools/razorpay_upi.svg",
+      "dark_svg": "tools/dark/razorpay_upi.svg",
+      "mono_svg": "tools/mono/razorpay_upi.svg",
+      "png_dir": "tools/png/razorpay_upi"
+    },
+    {
+      "id": "email_smtp",
+      "label": "Email / Brevo",
+      "group": "Integrations",
+      "palette": "comms",
+      "svg": "tools/email_smtp.svg",
+      "dark_svg": "tools/dark/email_smtp.svg",
+      "mono_svg": "tools/mono/email_smtp.svg",
+      "png_dir": "tools/png/email_smtp"
+    },
+    {
+      "id": "sms_alerts",
+      "label": "SMS / Twilio",
+      "group": "Integrations",
+      "palette": "comms",
+      "svg": "tools/sms_alerts.svg",
+      "dark_svg": "tools/dark/sms_alerts.svg",
+      "mono_svg": "tools/mono/sms_alerts.svg",
+      "png_dir": "tools/png/sms_alerts"
+    },
+    {
+      "id": "firebase_auth",
+      "label": "Cloud Auth",
+      "group": "Integrations",
+      "palette": "amber",
+      "svg": "tools/firebase_auth.svg",
+      "dark_svg": "tools/dark/firebase_auth.svg",
+      "mono_svg": "tools/mono/firebase_auth.svg",
+      "png_dir": "tools/png/firebase_auth"
+    },
+    {
+      "id": "delivery_dispatch",
+      "label": "Delivery Dispatch",
+      "group": "Order Modes",
+      "palette": "pos",
+      "svg": "tools/delivery_dispatch.svg",
+      "dark_svg": "tools/dark/delivery_dispatch.svg",
+      "mono_svg": "tools/mono/delivery_dispatch.svg",
+      "png_dir": "tools/png/delivery_dispatch"
+    },
+    {
+      "id": "kiosk_lockdown_rules",
+      "label": "Lockdown Policy",
+      "group": "Kiosk \u00b7 Rules",
+      "palette": "kiosk",
+      "svg": "tools/kiosk_lockdown_rules.svg",
+      "dark_svg": "tools/dark/kiosk_lockdown_rules.svg",
+      "mono_svg": "tools/mono/kiosk_lockdown_rules.svg",
+      "png_dir": "tools/png/kiosk_lockdown_rules"
+    }
+  ]
+}

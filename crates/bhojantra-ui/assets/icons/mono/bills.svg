@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <mask id="bills_mask">
+      <rect x="0" y="0" width="1024" height="1024" fill="#FFFFFF"/>
+      <!-- Clean line items -->
+      <rect x="372" y="348" width="280" height="44" rx="22" fill="#000000"/>
+      <rect x="372" y="446" width="212" height="44" rx="22" fill="#000000"/>
+      <!-- Divider / total bar -->
+      <rect x="372" y="556" width="136" height="48" rx="24" fill="#000000"/>
+      <rect x="546" y="556" width="106" height="48" rx="24" fill="#000000"/>
+    </mask>
+  </defs>
+  <g id="background"/>
+  <g id="symbol">
+    <g mask="url(#bills_mask)">
+      <path d="M 342 232 L 682 232 C 708 232 728 252 728 278 L 728 770 C 728 784 711 792 700 782 L 644 726 L 578 782 L 512 726 L 446 782 L 380 726 L 324 782 C 313 792 296 784 296 770 L 296 278 C 296 252 316 232 342 232 Z" fill="#FFFFFF"/>
+    </g>
+  </g>
+  <g id="highlight"/>
+</svg>

@@ -1,0 +1,24 @@
+[package]
+name = "bhojantra-server"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "BHOJANTRA clean-room Rust API server foundation (BHOJANTRA_* environment configuration)"
+
+[[bin]]
+name = "bhojantra-server"
+path = "src/main.rs"
+
+[dependencies]
+aes-gcm = "0.10"
+getrandom = "0.2"
+bhojantra-core = { path = "../bhojantra-core" }
+bhojantra-micro-llm = { path = "../bhojantra-micro-llm" }
+bhojantra-print = { path = "../bhojantra-print" }
+chrono.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+bhojantra-messaging = { path = "../bhojantra-messaging" }

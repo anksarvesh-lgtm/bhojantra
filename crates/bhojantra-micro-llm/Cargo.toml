@@ -1,0 +1,11 @@
+[package]
+name = "bhojantra-micro-llm"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "Clean-room pure-Rust tiny-LLM (llama2.c v0/v2 Q8_0) inference, retro formant WAV voice callouts, and desktop ESP32-S3 metadata for BHOJANTRA"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true

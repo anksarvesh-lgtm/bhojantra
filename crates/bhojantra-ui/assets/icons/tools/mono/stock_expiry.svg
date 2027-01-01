@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <mask id="se_m"><rect x="0" y="0" width="1024" height="1024" fill="#FFFFFF"/><polygon points="366,336 658,336 512,482" fill="#000000"/></mask>
+  </defs>
+  <g id="background"/>
+  <g id="symbol">
+    <rect x="286" y="230" width="452" height="58" rx="29" fill="#FFFFFF"/>
+    <rect x="286" y="736" width="452" height="58" rx="29" fill="#FFFFFF"/>
+    <path d="M 326 288 L 698 288 L 560 512 L 698 736 L 326 736 L 464 512 Z" fill="#FFFFFF" mask="url(#se_m)"/>
+  </g>
+  <g id="highlight"/>
+</svg>

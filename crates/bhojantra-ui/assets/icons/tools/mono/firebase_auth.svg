@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <g id="background"/>
+  <g id="symbol">
+    <path d="M 512 224 C 570 338 698 402 698 548 C 698 672 614 770 512 770 C 410 770 326 672 326 548 C 326 484 358 424 398 378 C 402 440 436 474 468 474 C 452 386 472 292 512 224 Z" fill="#FFFFFF"/>
+  </g>
+  <g id="highlight"/>
+</svg>

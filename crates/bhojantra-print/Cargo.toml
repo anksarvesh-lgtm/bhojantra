@@ -1,0 +1,17 @@
+[package]
+name = "bhojantra-print"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "BHOJANTRA native thermal ESC/POS, LAN/USB/BT validator, PDF receipt, and print queue engine for Android, Windows, and macOS"
+
+[dependencies]
+harfrust = "0.15"
+miniz_oxide = "0.9"
+serde.workspace = true
+serde_json.workspace = true
+
+[[bin]]
+name = "bhojantra-print-agent"
+path = "src/bin/bhojantra-print-agent.rs"

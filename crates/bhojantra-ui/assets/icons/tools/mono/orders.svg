@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <mask id="ord_m"><rect x="0" y="0" width="1024" height="1024" fill="#FFFFFF"/><rect x="394" y="454" width="236" height="44" rx="22" fill="#000000"/><rect x="394" y="544" width="166" height="44" rx="22" fill="#000000"/></mask>
+  </defs>
+  <g id="background"/>
+  <g id="symbol">
+    <path d="M 378 378 L 378 330 C 378 266 432 224 512 224 C 592 224 646 266 646 330 L 646 378" fill="none" stroke="#FFFFFF" stroke-width="56" stroke-linecap="round"/>
+    <path d="M 262 362 L 762 362 L 794 716 C 798 756 766 790 726 790 L 298 790 C 258 790 226 756 230 716 Z" fill="#FFFFFF" mask="url(#ord_m)"/>
+  </g>
+  <g id="highlight"/>
+</svg>

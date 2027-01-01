@@ -1,0 +1,22 @@
+[package]
+name = "bhojantra-ui"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "BHOJANTRA shared Liquid Glass 3D egui UI/UX for native apps (Android, Windows, macOS)"
+
+[dependencies]
+bhojantra-core = { path = "../bhojantra-core" }
+bhojantra-micro-llm = { path = "../bhojantra-micro-llm" }
+bhojantra-print = { path = "../bhojantra-print" }
+chrono.workspace = true
+eframe.workspace = true
+egui.workspace = true
+image.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+bhojantra-messaging = { path = "../bhojantra-messaging" }
+image = { version = "0.25", default-features = false, features = ["png", "gif", "jpeg"] }

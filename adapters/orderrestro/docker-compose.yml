@@ -1,0 +1,57 @@
+services:
+  orderrestro_db:
+    image: postgres:16-alpine
+    container_name: bhojantra-orderrestro-pg
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: nodedr
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-change_me_orderrestro_pg}"
+      POSTGRES_DB: nodedr_restaurant
+    expose:
+      - "5432"
+    volumes:
+      - orderrestro_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nodedr"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  orderrestro:
+    # Builds from read-only upstream OrderRestro repo (AGPL v3) beside `native/`.
+    # Real backend listens on port 4000; mapped strictly to loopback 127.0.0.1:8004.
+    build:
+      context: ../../../orderrestro
+      dockerfile: apps/backend/Dockerfile
+      args:
+        APP_VERSION: "${APP_VERSION:-dev}"
+    container_name: bhojantra-orderrestro-adapter
+    restart: unless-stopped
+    depends_on:
+      orderrestro_db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: "postgresql://nodedr:${POSTGRES_PASSWORD:-change_me_orderrestro_pg}@orderrestro_db:5432/nodedr_restaurant"
+      JWT_SECRET: "${JWT_SECRET:?Set JWT_SECRET in adapters/orderrestro/.env}"
+      JWT_EXPIRES_IN: "12h"
+      PORT: "4000"
+      UPLOADS_DIR: "/data/uploads"
+      CORS_ORIGIN: "${CORS_ORIGIN:-http://127.0.0.1:8787}"
+      SYNC_API_KEY: "${SYNC_API_KEY:-}"
+    ports:
+      - "127.0.0.1:8004:4000"
+    volumes:
+      - orderrestro_uploads:/data/uploads
+      - orderrestro_state:/data/state
+    security_opt:
+      - "no-new-privileges:true"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4000/api/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+
+volumes:
+  orderrestro_pg:
+  orderrestro_uploads:
+  orderrestro_state:

@@ -1,0 +1,17 @@
+[package]
+name = "bhojantra-windows"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "BHOJANTRA native Windows application (Rust + wgpu/DX12)"
+
+[[bin]]
+name = "bhojantra-windows"
+path = "src/main.rs"
+
+[dependencies]
+eframe = { workspace = true, features = ["wgpu", "accesskit"] }
+egui.workspace = true
+bhojantra-core = { path = "../../crates/bhojantra-core" }
+bhojantra-ui = { path = "../../crates/bhojantra-ui" }

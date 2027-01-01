@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <g id="background"/>
+  <g id="symbol">
+    <ellipse cx="512" cy="692" rx="236" ry="74" fill="#FFFFFF" fill-opacity="0.72"/>
+    <ellipse cx="512" cy="576" rx="236" ry="74" fill="#FFFFFF" fill-opacity="0.85"/>
+    <ellipse cx="512" cy="460" rx="236" ry="74" fill="#FFFFFF" fill-opacity="0.93"/>
+    <ellipse cx="512" cy="344" rx="236" ry="74" fill="#FFFFFF"/>
+  </g>
+  <g id="highlight"/>
+</svg>

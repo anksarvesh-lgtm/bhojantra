@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <mask id="app_m"><rect x="0" y="0" width="1024" height="1024" fill="#FFFFFF"/><circle cx="404" cy="400" r="42" fill="#000000"/><circle cx="546" cy="346" r="42" fill="#000000"/><circle cx="660" cy="442" r="42" fill="#000000"/><circle cx="366" cy="548" r="42" fill="#000000"/><circle cx="606" cy="624" r="56" fill="#000000"/></mask>
+  </defs>
+  <g id="background"/>
+  <g id="symbol">
+    <path d="M 512 228 C 350 228 228 352 228 510 C 228 672 362 794 524 794 C 584 794 622 752 622 706 C 622 676 604 654 590 638 C 574 620 582 590 612 588 L 678 588 C 750 588 796 544 796 472 C 796 334 668 228 512 228 Z" fill="#FFFFFF" mask="url(#app_m)"/>
+  </g>
+  <g id="highlight"/>
+</svg>

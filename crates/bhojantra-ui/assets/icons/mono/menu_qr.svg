@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <mask id="menu_qr_mask">
+      <rect x="0" y="0" width="1024" height="1024" fill="#FFFFFF"/>
+      <!-- Center spine fold notch -->
+      <rect x="494" y="250" width="36" height="524" rx="18" fill="#000000"/>
+      <!-- Left page menu rows -->
+      <rect x="278" y="368" width="170" height="44" rx="22" fill="#000000"/>
+      <rect x="278" y="476" width="144" height="44" rx="22" fill="#000000"/>
+      <rect x="278" y="584" width="170" height="44" rx="22" fill="#000000"/>
+      <!-- Right page clean minimal 2x2 QR finder motif (distinct & readable even at 32px) -->
+      <rect x="572" y="362" width="76" height="76" rx="14" fill="#000000"/>
+      <rect x="672" y="362" width="76" height="76" rx="14" fill="#000000"/>
+      <rect x="572" y="462" width="76" height="76" rx="14" fill="#000000"/>
+      <rect x="672" y="462" width="36" height="36" rx="8" fill="#000000"/>
+      <rect x="712" y="502" width="36" height="36" rx="8" fill="#000000"/>
+      <!-- Short bottom caption bar under QR -->
+      <rect x="572" y="592" width="176" height="38" rx="19" fill="#000000"/>
+    </mask>
+  </defs>
+  <g id="background"/>
+  <g id="symbol">
+    <g mask="url(#menu_qr_mask)">
+      <!-- Left open menu folio -->
+      <path d="M 272 282 L 478 308 C 500 310 512 328 512 350 L 512 728 C 512 746 496 758 478 754 L 270 726 C 242 722 222 698 222 670 L 222 332 C 222 302 244 278 272 282 Z" fill="#FFFFFF"/>
+      <!-- Right open menu folio -->
+      <path d="M 752 282 L 546 308 C 524 310 512 328 512 350 L 512 728 C 512 746 528 758 546 754 L 754 726 C 782 722 802 698 802 670 L 802 332 C 802 302 780 278 752 282 Z" fill="#FFFFFF"/>
+    </g>
+  </g>
+  <g id="highlight"/>
+</svg>

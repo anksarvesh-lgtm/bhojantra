@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <mask id="fp_m"><rect x="0" y="0" width="1024" height="1024" fill="#FFFFFF"/><circle cx="424" cy="512" r="176" fill="none" stroke="#000000" stroke-width="58"/></mask>
+  </defs>
+  <g id="background"/>
+  <g id="symbol">
+    <circle cx="412" cy="512" r="168" fill="none" stroke="#FFFFFF" stroke-width="72"/>
+    <circle cx="612" cy="512" r="168" fill="none" stroke="#FFFFFF" stroke-opacity="0.82" stroke-width="72"/>
+  </g>
+  <g id="highlight"/>
+</svg>

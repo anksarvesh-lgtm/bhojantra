@@ -1,0 +1,18 @@
+[package]
+name = "bhojantra-macos"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "BHOJANTRA native macOS application (Rust + wgpu/Metal)"
+
+[[bin]]
+name = "bhojantra-macos"
+path = "src/main.rs"
+
+[dependencies]
+eframe = { workspace = true, features = ["wgpu", "accesskit"] }
+egui.workspace = true
+image.workspace = true
+bhojantra-core = { path = "../../crates/bhojantra-core" }
+bhojantra-ui = { path = "../../crates/bhojantra-ui" }

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <g id="background"/>
+  <g id="symbol">
+    <path d="M 244 374 L 244 306 C 244 272 272 244 306 244 L 374 244" fill="none" stroke="#FFFFFF" stroke-width="52" stroke-linecap="round"/>
+    <path d="M 650 244 L 718 244 C 752 244 780 272 780 306 L 780 374" fill="none" stroke="#FFFFFF" stroke-width="52" stroke-linecap="round"/>
+    <path d="M 244 650 L 244 718 C 244 752 272 780 306 780 L 374 780" fill="none" stroke="#FFFFFF" stroke-width="52" stroke-linecap="round"/>
+    <path d="M 650 780 L 718 780 C 752 780 780 752 780 718 L 780 650" fill="none" stroke="#FFFFFF" stroke-width="52" stroke-linecap="round"/>
+    <rect x="276" y="482" width="472" height="60" rx="30" fill="#FFFFFF"/>
+    <rect x="372" y="346" width="96" height="96" rx="22" fill="#FFFFFF" fill-opacity="0.82"/>
+    <rect x="556" y="582" width="96" height="96" rx="22" fill="#FFFFFF" fill-opacity="0.82"/>
+  </g>
+  <g id="highlight"/>
+</svg>

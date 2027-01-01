@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <mask id="mp_m"><rect x="0" y="0" width="1024" height="1024" fill="#FFFFFF"/><circle cx="512" cy="436" r="88" fill="#000000"/><path d="M 332 730 C 332 618 408 564 512 564 C 616 564 692 618 692 730 Z" fill="#000000"/></mask>
+  </defs>
+  <g id="background"/>
+  <g id="symbol">
+    <circle cx="512" cy="512" r="286" fill="#FFFFFF" mask="url(#mp_m)"/>
+  </g>
+  <g id="highlight"/>
+</svg>

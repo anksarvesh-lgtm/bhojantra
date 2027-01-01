@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <mask id="kyc_m"><rect x="0" y="0" width="1024" height="1024" fill="#FFFFFF"/><path d="M 424 512 L 490 578 L 616 446" fill="none" stroke="#000000" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/></mask>
+  </defs>
+  <g id="background"/>
+  <g id="symbol">
+    <path d="M 512 224 L 748 310 L 748 496 C 748 652 642 752 512 802 C 382 752 276 652 276 496 L 276 310 Z" fill="#FFFFFF" mask="url(#kyc_m)"/>
+  </g>
+  <g id="highlight"/>
+</svg>

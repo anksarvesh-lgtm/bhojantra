@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <mask id="apr_m"><rect x="0" y="0" width="1024" height="1024" fill="#FFFFFF"/><path d="M 412 548 L 480 616 L 622 474" fill="none" stroke="#000000" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/></mask>
+  </defs>
+  <g id="background"/>
+  <g id="symbol">
+    <rect x="282" y="294" width="460" height="492" rx="52" fill="#FFFFFF" mask="url(#apr_m)"/>
+    <rect x="404" y="228" width="216" height="104" rx="42" fill="#FFFFFF"/>
+  </g>
+  <g id="highlight"/>
+</svg>

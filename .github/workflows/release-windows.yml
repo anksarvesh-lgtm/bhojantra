@@ -1,0 +1,63 @@
+name: Build & Upload Windows Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing GitHub release tag to upload Windows artifacts to"
+        required: true
+        default: "v1.0.0"
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install stable Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo registry & target
+        uses: Swatinem/rust-cache@v2
+
+      - name: Run core & messaging unit tests
+        run: cargo test -p bhojantra-core -p bhojantra-messaging -p bhojantra-micro-llm
+
+      - name: Build Windows release binaries
+        run: cargo build --release -p bhojantra-windows -p bhojantra-server -p bhojantra-print
+
+      - name: Package BHOJANTRA Windows x64 zip
+        shell: pwsh
+        run: |
+          $stage = "dist\BHOJANTRA-1.0.0-windows-x64"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item "target\release\bhojantra-windows.exe" "$stage\BHOJANTRA.exe"
+          Copy-Item "target\release\bhojantra-server.exe" "$stage\bhojantra-server.exe"
+          if (Test-Path "target\release\bhojantra-print-agent.exe") {
+            Copy-Item "target\release\bhojantra-print-agent.exe" "$stage\bhojantra-print-agent.exe"
+          }
+          Copy-Item "THIRD_PARTY_NOTICES.md" "$stage\THIRD_PARTY_NOTICES.md"
+          Copy-Item "README.md" "$stage\README.md"
+          Copy-Item -Recurse "adapters" "$stage\adapters"
+          Compress-Archive -Path "$stage\*" -DestinationPath "dist\BHOJANTRA-1.0.0-windows-x64.zip" -Force
+          Copy-Item "target\release\bhojantra-windows.exe" "dist\BHOJANTRA-1.0.0-windows-x64.exe" -Force
+          Get-ChildItem dist\
+
+      - name: Upload Windows binaries to GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ github.event.inputs.tag }}"
+          if ([string]::IsNullOrWhiteSpace($tag)) { $tag = "${{ github.ref_name }}" }
+          if (-not (gh release view $tag 2>$null)) {
+            gh release create $tag --title "BHOJANTRA $tag" --notes "Native builds for macOS, Windows, and Android."
+          }
+          gh release upload $tag "dist\BHOJANTRA-1.0.0-windows-x64.zip" "dist\BHOJANTRA-1.0.0-windows-x64.exe" --clobber

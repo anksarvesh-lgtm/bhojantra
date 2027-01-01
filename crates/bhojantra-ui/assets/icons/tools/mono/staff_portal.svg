@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <mask id="stp_m"><rect x="0" y="0" width="1024" height="1024" fill="#FFFFFF"/><rect x="358" y="312" width="308" height="392" rx="28" fill="#000000"/></mask>
+  </defs>
+  <g id="background"/>
+  <g id="symbol">
+    <rect x="306" y="220" width="412" height="584" rx="64" fill="#FFFFFF" mask="url(#stp_m)"/>
+    <circle cx="512" cy="462" r="66" fill="#FFFFFF"/>
+    <path d="M 412 630 C 412 568 456 544 512 544 C 568 544 612 568 612 630 Z" fill="#FFFFFF"/>
+  </g>
+  <g id="highlight"/>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <mask id="hpr_m"><rect x="0" y="0" width="1024" height="1024" fill="#FFFFFF"/><rect x="276" y="422" width="472" height="28" rx="14" fill="#000000"/><circle cx="654" cy="642" r="142" fill="#000000"/></mask>    <mask id="hpr_p_m"><rect x="0" y="0" width="1024" height="1024" fill="#FFFFFF"/><path d="M 624 588 L 708 642 L 624 696 Z" fill="#000000"/></mask>
+  </defs>
+  <g id="background"/>
+  <g id="symbol">
+    <rect x="342" y="218" width="60" height="110" rx="30" fill="#FFFFFF"/>
+    <rect x="622" y="218" width="60" height="110" rx="30" fill="#FFFFFF"/>
+    <rect x="242" y="276" width="540" height="466" rx="56" fill="#FFFFFF" mask="url(#hpr_m)"/>
+    <circle cx="654" cy="642" r="110" fill="#FFFFFF" mask="url(#hpr_p_m)"/>
+  </g>
+  <g id="highlight"/>
+</svg>

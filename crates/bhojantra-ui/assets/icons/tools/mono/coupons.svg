@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <mask id="cpn_m"><rect x="0" y="0" width="1024" height="1024" fill="#FFFFFF"/><circle cx="242" cy="512" r="56" fill="#000000"/><circle cx="782" cy="512" r="56" fill="#000000"/><line x1="420" y1="322" x2="420" y2="702" stroke="#000000" stroke-width="26" stroke-dasharray="42 36"/></mask>
+  </defs>
+  <g id="background"/>
+  <g id="symbol">
+    <rect x="242" y="322" width="540" height="380" rx="52" fill="#FFFFFF" mask="url(#cpn_m)"/>
+  </g>
+  <g id="highlight"/>
+</svg>

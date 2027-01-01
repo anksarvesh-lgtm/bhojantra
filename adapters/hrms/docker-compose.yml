@@ -1,0 +1,54 @@
+services:
+  hrms_db:
+    image: mariadb:10.6
+    container_name: bhojantra-hrms-db
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: "${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in adapters/hrms/.env}"
+    volumes:
+      - hrms_db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  hrms_redis:
+    image: redis:7-alpine
+    container_name: bhojantra-hrms-redis
+    restart: unless-stopped
+    volumes:
+      - hrms_redis:/data
+
+  hrms:
+    # Isolated GPL v3 Frappe/HRMS REST service boundary, bound strictly to loopback.
+    image: "${HRMS_IMAGE:-frappe/erpnext:v15}"
+    container_name: bhojantra-hrms-adapter
+    restart: unless-stopped
+    depends_on:
+      hrms_db:
+        condition: service_healthy
+      hrms_redis:
+        condition: service_started
+    ports:
+      - "127.0.0.1:8001:8000"
+    env_file:
+      - .env
+    volumes:
+      - ../../../hrms:/workspace/hrms:ro
+      - hrms_sites:/home/frappe/frappe-bench/sites
+    security_opt:
+      - "no-new-privileges:true"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8000/api/method/ping || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  hrms_db:
+  hrms_redis:
+  hrms_sites:
