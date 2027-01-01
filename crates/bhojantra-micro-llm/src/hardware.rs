@@ -43,7 +43,7 @@ pub struct SerialPortInfo {
 /// Returns an empty list on Android or when no USB-Serial-JTAG port is plugged in.
 #[cfg(not(target_os = "android"))]
 pub fn scan_serial_ports() -> Vec<SerialPortInfo> {
-    let mut ports = Vec::new();
+    let mut ports: Vec<SerialPortInfo> = Vec::new();
     #[cfg(any(target_os = "macos", target_os = "linux"))]
     {
         if let Ok(rd) = std::fs::read_dir("/dev") {
