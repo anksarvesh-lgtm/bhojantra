@@ -429,6 +429,11 @@ pub fn render_chatbot_card(ui: &mut Ui, state: &mut AppState, p: &Palette) {
 }
 
 pub fn render_card(ui: &mut Ui, state: &mut AppState, p: &Palette) {
+    if state.micro_llm_dir.trim().is_empty() {
+        if let Some(dir) = locate_bundled_models_dir() {
+            state.micro_llm_dir = dir.to_string_lossy().into_owned();
+        }
+    }
     let (loaded_summary, last_tok_s, last_golden) = {
         let guard = runtime().lock().expect("micro-llm mutex");
         (guard.summary.clone(), guard.last_tok_s, guard.last_golden)

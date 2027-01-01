@@ -219,10 +219,13 @@ mod tests {
     #[test]
     fn stories260k_matches_golden_greedy_output_when_present() {
         let env_dir = std::env::var("MICRO_LLM_DATA_DIR").ok();
+        let bundled = Path::new("../../assets/micro-llm");
+        let fallback = Path::new("../../../micro-llm/esp32-llm/data");
         let base = env_dir
             .as_deref()
             .map(Path::new)
-            .unwrap_or_else(|| Path::new("../../../micro-llm/esp32-llm/data"));
+            .or_else(|| bundled.is_dir().then_some(bundled))
+            .unwrap_or(fallback);
         let model_path = base.join("stories260K.bin");
         let tok_path = base.join("tok512_stories.bin");
         if !model_path.is_file() || !tok_path.is_file() {
@@ -251,5 +254,18 @@ mod tests {
             .expect("generate golden");
         assert_eq!(res.text, STORIES260K_GOLDEN_OUTPUT);
         assert!(res.tok_per_sec > 1.0);
+    }
+
+    #[test]
+    fn llama2_32k_tokenizer_loads_when_bundled() {
+        let tok_path = Path::new("../../assets/micro-llm/tokenizer.bin");
+        if !tok_path.is_file() {
+            return;
+        }
+        let tok = Tokenizer::load_from_file(tok_path, 32_000)
+            .expect("load bundled 32k llama2.c tokenizer.bin");
+        let ids = tok.encode("Once upon a time", true, false);
+        assert!(!ids.is_empty());
+        assert_eq!(ids[0], 1); // BOS
     }
 }

@@ -47,8 +47,9 @@ All external open-source integrations are isolated from first-party Java/Rust/C+
   - License: **GNU Affero General Public License v3.0 only (AGPL v3)**, Copyright (C) 2026 Raktim Ranjit.
   - Verbatim license & notice copies: `native/adapters/orderrestro/LICENSE`, `native/adapters/orderrestro/NOTICE`.
   - Copyleft obligation: AGPL v3 carries source-disclosure obligations when distributed or offered over a network. Kept strictly isolated over loopback REST (`127.0.0.1:8004`), referencing read-only `../../../orderrestro`.
-- **Micro-LLM / `llama2.c` (`native/adapters/micro-llm/` + `crates/bhojantra-micro-llm/`)**
-  - `karpathy/llama2.c` — **MIT License**, Copyright (c) 2023 Andrej (verbatim license copy: `native/adapters/micro-llm/LICENSE`).
+- **Micro-LLM / `llama2.c` (`native/adapters/micro-llm/` + `native/assets/micro-llm/` + `crates/bhojantra-micro-llm/`)**
+  - `karpathy/llama2.c` — **MIT License**, Copyright (c) 2023 Andrej (verbatim license copy: `native/adapters/micro-llm/LICENSE` and `native/assets/micro-llm/LICENSE_llama2c.txt`).
+  - Bundled model & tokenizer data in `native/assets/micro-llm/`: `stories260K.bin`, `tok512_stories.bin`, `tokenizer.bin` (32k), `tokenizer.model` — MIT License.
   - `jake-g/esp32-llm` — **MIT License** (includes `stories260K.bin` + `tok512_stories.bin` from `karpathy/tinyllamas`, MIT License, referenced read-only outside `native/` for optional local verification).
   - Clean-room pure-Rust engine inside `crates/bhojantra-micro-llm/` (no external C/assembly copied).
 - **Safe Exam Browser Windows Lockdown (`native/adapters/seb-lockdown/`)**
