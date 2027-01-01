@@ -33,6 +33,9 @@ jobs:
       - name: Build Windows release binaries
         run: cargo build --release -p bhojantra-windows -p bhojantra-server -p bhojantra-print
 
+      - name: Setup MSVC Developer Environment (for node-gyp / better-sqlite3)
+        uses: ilammy/msvc-dev-cmd@v1
+
       - name: Stage Windows x64 OpenWA bundle (Node 22 + Python 3.12 + OpenWA v0.43.0)
         shell: pwsh
         run: |
@@ -66,11 +69,16 @@ jobs:
           # 3) Clone & build unmodified OpenWA at exact commit used on macOS
           git config --global core.longpaths true
           $NodeDir = (Resolve-Path "$Bundle\node").Path
+          $PyDir = (Resolve-Path "$Bundle\python").Path
+          if ($env:VSINSTALLDIR) {
+            $env:GYP_MSVS_OVERRIDE_PATH = $env:VSINSTALLDIR.TrimEnd('\')
+            Write-Host "Using VSINSTALLDIR=$($env:GYP_MSVS_OVERRIDE_PATH)"
+          }
           $SrcCopy = "$Stage\openwa-src"
           git clone https://github.com/rmyndharis/OpenWA.git $SrcCopy
           Push-Location $SrcCopy
           git checkout $OpenWaCommit
-          $env:PATH = "$NodeDir;$env:PATH"
+          $env:PATH = "$NodeDir;$PyDir;$env:PATH"
           $env:PUPPETEER_SKIP_DOWNLOAD = "true"
           & npm.cmd ci --no-audit --no-fund; if ($LASTEXITCODE -ne 0) { throw "npm ci failed ($LASTEXITCODE)" }
           & npm.cmd run build; if ($LASTEXITCODE -ne 0) { throw "npm run build failed ($LASTEXITCODE)" }
