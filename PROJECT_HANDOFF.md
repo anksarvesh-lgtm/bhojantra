@@ -1,7 +1,7 @@
 # Project Handoff — Campus Wali Coffee (`BHOJANTRA`)
 
 **Date:** 2026-12-31
-**Git Repository:** `<workspace>/native` (branch `main`, desktop shell merged from `ui/desktop-shell`)
+**Git Repository:** `<workspace>/native` (single branch: `main` — no extra branches)
 **Upstream OpenWA Clone:** `<workspace>/OpenWA` (`v0.43.0`, MIT, **100% unmodified**)
 **Canonical Branding:** `Campus wali coffee` → `Bhojanantra app by Agrigence` → Support: `info@agrigence.in` · Default currency: `₹` (INR) · Default country code: `+91`
 

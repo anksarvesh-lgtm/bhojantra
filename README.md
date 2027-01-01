@@ -24,7 +24,7 @@ Pre-built native apps are available on the [GitHub Releases page](https://github
 | :--- | :--- | :--- |
 | **macOS (`arm64`)** | [`BHOJANTRA-1.0.0-arm64.dmg`](https://github.com/anksarvesh-lgtm/bhojantra/releases/download/v1.0.0/BHOJANTRA-1.0.0-arm64.dmg) | Ad-hoc signed Apple Silicon bundle with animated wallpaper & OpenWA sidecar |
 | **Windows (`x64`)** | [`BHOJANTRA-1.0.0-windows-x64.exe`](https://github.com/anksarvesh-lgtm/bhojantra/releases/download/v1.0.0/BHOJANTRA-1.0.0-windows-x64.exe) | Standalone native DX12/Vulkan desktop binary (built on GitHub Actions `windows-latest`) |
-| **Windows (`x64` Suite)** | [`BHOJANTRA-1.0.0-windows-x64.zip`](https://github.com/anksarvesh-lgtm/bhojantra/releases/download/v1.0.0/BHOJANTRA-1.0.0-windows-x64.zip) | Includes `BHOJANTRA.exe`, `bhojantra-server.exe`, `bhojantra-print-agent.exe`, `adapters/`, and notices |
+| **Windows (`x64` Suite)** | [`BHOJANTRA-1.0.0-windows-x64.zip`](https://github.com/anksarvesh-lgtm/bhojantra/releases/download/v1.0.0/BHOJANTRA-1.0.0-windows-x64.zip) | Complete ~252 MB suite: `BHOJANTRA.exe`, `bhojantra-server.exe`, `bhojantra-print-agent.exe`, bundled **OpenWA (`8c20217`, Node `v22.24.0`, Python `3.12.16`)**, **Local AI (`micro-llm/`)**, **QHD Wallpaper (`wallpaper_qhd/`)**, `adapters/`, and notices |
 | **Android — Founder** | [`BHOJANTRA-Founder-debug.apk`](https://github.com/anksarvesh-lgtm/bhojantra/releases/download/v1.0.0/BHOJANTRA-Founder-debug.apk) | `arm64-v8a` + `x86_64`, debug-signed |
 | **Android — Staff** | [`BHOJANTRA-Staff-debug.apk`](https://github.com/anksarvesh-lgtm/bhojantra/releases/download/v1.0.0/BHOJANTRA-Staff-debug.apk) | `arm64-v8a` + `x86_64`, debug-signed |
 | **Android — Attendance** | [`BHOJANTRA-Attendance-debug.apk`](https://github.com/anksarvesh-lgtm/bhojantra/releases/download/v1.0.0/BHOJANTRA-Attendance-debug.apk) | Includes on-device `MobileFaceNet-192` TFLite face enrollment |
@@ -84,11 +84,7 @@ cargo build --release -p bhojantra-windows -p bhojantra-server -p bhojantra-prin
 .\target\release\bhojantra-windows.exe
 ```
 
-### Clone Only the Desktop Shell Branch (`ui/desktop-shell`)
-
-```bash
-git clone --branch ui/desktop-shell https://github.com/anksarvesh-lgtm/bhojantra.git
-```
+> **Single-branch repository:** Everything lives exclusively on **`main`** — just clone once and start building immediately.
 
 > **Prerequisites for building from source:** [Rust (stable)](https://rustup.rs/) with C/C++ build tools (Xcode CLT on macOS, MSVC Build Tools on Windows). For Android APKs, also install JDK 17+, Gradle, Android SDK 36, NDK `26.1.10909125`, and Rust Android targets (`rustup target add aarch64-linux-android x86_64-linux-android`).
 
@@ -137,8 +133,12 @@ bhojantra/
 ├── Cargo.toml / Cargo.lock
 ├── THIRD_PARTY_NOTICES.md
 ├── PROJECT_HANDOFF.md
-├── .github/workflows/release-windows.yml   # Native windows-latest CI build & release upload
-├── assets/branding/                        # Transparent BHOJANTRA logo & square emblem
+├── AGENTS.md                               # Mandatory language, parity, and single-branch rules
+├── .github/workflows/release-windows.yml   # Native windows-2022 CI build (incl. OpenWA + Local AI + QHD wallpaper) & release upload
+├── assets/
+│   ├── branding/                           # Transparent BHOJANTRA logo & square emblem
+│   ├── micro-llm/                          # Bundled MIT Local AI weights (stories260K.bin + tok512_stories.bin)
+│   └── wallpaper_qhd/                      # 121-frame QHD intro + 4K hero wallpaper (59 MB)
 ├── docs/
 │   ├── images/                             # README logo & emblem assets
 │   └── screenshots/                        # Fresh captured app screenshots
@@ -146,7 +146,7 @@ bhojantra/
 │   ├── bhojantra-core/                     # Domain models, GST/paise math, RBAC, QR, XLSX, face vault, kiosk
 │   ├── bhojantra-messaging/                # Desktop OpenWA REST client, webhook supervisor, BookingFsm, Python setup runner
 │   ├── bhojantra-micro-llm/                # Pure-Rust tiny LLM + formant WAV TTS
-│   ├── bhojantra-print/                    # ESC/POS, LAN/CUPS, PDF 1.4 generator, print agent (:9199)
+│   ├── bhojantra-print/                    # ESC/POS, LAN/CUPS/Win32 winspool.drv, PDF 1.4 generator, print agent (:9199)
 │   ├── bhojantra-server/                   # Local HTTP/1.1 API server + MariaDB/MySQL DDL
 │   └── bhojantra-ui/                       # Shared egui Liquid Glass UI & macOS-style desktop shell
 ├── apps/
@@ -155,6 +155,8 @@ bhojantra/
 │   └── android/                            # NativeActivity + Java + MobileFaceNet-192 TFLite
 ├── adapters/                               # Isolated third-party stacks & stdlib Python helpers (HTTP/IPC only)
 └── scripts/
+    ├── build_macos_dmg.sh                  # One-command macOS .app + .dmg packager
+    ├── build_android_apks.sh               # One-command 4-flavor Android APK builder
     └── package_windows_openwa.ps1          # Windows x64 OpenWA sidecar staging helper
 ```
 

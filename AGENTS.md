@@ -27,3 +27,7 @@ Maintain feature and behavior parity across all three native targets (desktop Op
 - Canonical product brand is **`BHOJANTRA`** (`crates/bhojantra-core/src/brand.rs`).
 - Never hardcode secrets, master credentials, or personal phone numbers in source or git history; use environment overrides (`BHOJANTRA_MASTER_KEY`, `BHOJANTRA_MASTER_LOGIN_CODE`).
 - Document every third-party dependency and license in `THIRD_PARTY_NOTICES.md`.
+
+## 5. Single-Branch Repository Policy
+- Push all code strictly to **`main`** — do **not** create or leave extra local or remote branches.
+- Everything needed to clone and rebuild macOS, Windows, and Android (crates, apps, adapters, branding, `micro-llm/` weights, `wallpaper_qhd/` frames, CI workflow, and build scripts) must live on `main`.
