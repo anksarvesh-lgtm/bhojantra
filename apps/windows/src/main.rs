@@ -55,7 +55,8 @@ fn main() -> eframe::Result<()> {
         kiosk_win32::auto_restore_if_leftover();
         bhojantra_ui::kiosk_bridge::register_kiosk_hooks(kiosk_win32::hooks());
     }
-    let state = build_state();
+    #[allow(unused_mut)]
+    let mut state = build_state();
     #[cfg(windows)]
     {
         kiosk_win32::auto_restore_if_leftover();
