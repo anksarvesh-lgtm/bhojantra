@@ -66,8 +66,10 @@ pub fn scan_serial_ports() -> Vec<SerialPortInfo> {
     }
     #[cfg(target_os = "windows")]
     {
+        use std::os::windows::process::CommandExt;
         if let Ok(out) = std::process::Command::new("reg")
             .args(["query", r"HKLM\HARDWARE\DEVICEMAP\SERIALCOMM"])
+            .creation_flags(0x0800_0000)
             .output()
         {
             if out.status.success() {

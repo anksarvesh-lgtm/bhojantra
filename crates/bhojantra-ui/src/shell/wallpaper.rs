@@ -59,6 +59,14 @@ fn find_qhd_bundle_dir() -> Option<PathBuf> {
             }
         }
     }
+    if let Ok(cwd) = std::env::current_dir() {
+        for rel in ["assets/wallpaper_qhd", "native/assets/wallpaper_qhd"] {
+            let cand = cwd.join(rel);
+            if cand.join("frame_000.jpg").is_file() {
+                return Some(cand);
+            }
+        }
+    }
     None
 }
 
@@ -677,9 +685,12 @@ pub fn pick_wallpaper_file_native() -> Option<String> {
     }
     #[cfg(target_os = "windows")]
     {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
         let script = "Add-Type -AssemblyName System.Windows.Forms; $f=New-Object System.Windows.Forms.OpenFileDialog; $f.Filter='Images (*.gif;*.png;*.jpg;*.jpeg)|*.gif;*.png;*.jpg;*.jpeg'; if($f.ShowDialog() -eq 'OK'){ $f.FileName }";
         let out = std::process::Command::new("powershell")
             .args(["-NoProfile", "-Command", script])
+            .creation_flags(CREATE_NO_WINDOW)
             .output()
             .ok()?;
         if !out.status.success() {

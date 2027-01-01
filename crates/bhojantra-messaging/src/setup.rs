@@ -171,11 +171,15 @@ impl OpenWaSetupRunner {
             .map(|s| s.success())
             .unwrap_or(false);
         #[cfg(target_os = "windows")]
-        let ok = Command::new("taskkill")
-            .args(["/PID", &pid.to_string(), "/T", "/F"])
-            .status()
-            .map(|s| s.success())
-            .unwrap_or(false);
+        let ok = {
+            use std::os::windows::process::CommandExt;
+            Command::new("taskkill")
+                .args(["/PID", &pid.to_string(), "/T", "/F"])
+                .creation_flags(0x0800_0000)
+                .status()
+                .map(|s| s.success())
+                .unwrap_or(false)
+        };
         if ok {
             let mut g = self.inner.lock().expect("openwa setup mutex");
             g.snapshot.logs.push("[CANCELLED] Termination requested by user.".to_owned());
@@ -244,6 +248,11 @@ impl OpenWaSetupRunner {
                 .current_dir(&adapter_dir)
                 .stdout(Stdio::piped())
                 .stderr(Stdio::piped());
+            #[cfg(windows)]
+            {
+                use std::os::windows::process::CommandExt;
+                cmd.creation_flags(0x0800_0000);
+            }
 
             match cmd.spawn() {
                 Ok(mut child) => {
@@ -410,6 +419,11 @@ pub fn probe_whatsapp_environment() -> Result<EnvironmentProbe, String> {
     if py == "py" {
         cmd.arg("-3");
     }
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x0800_0000);
+    }
     let out = cmd
         .arg(&script)
         .arg("probe")
@@ -439,6 +453,11 @@ pub fn build_whatsapp_setup_plan(mode: SetupMode) -> Result<SetupPlan, String> {
     let mut cmd = Command::new(&py);
     if py == "py" {
         cmd.arg("-3");
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x0800_0000);
     }
     let out = cmd
         .arg(&script)

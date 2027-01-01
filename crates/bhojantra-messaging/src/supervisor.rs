@@ -682,13 +682,29 @@ impl OpenWaSupervisor {
         let data_sub = self.data_dir.join("data");
         let log_path = self.data_dir.join("logs").join("openwa.log");
         let mut cmd = Command::new(&bundle.node_bin);
+        #[cfg(windows)]
+        let path_env: std::ffi::OsString = {
+            use std::os::windows::process::CommandExt;
+            const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+            cmd.creation_flags(CREATE_NO_WINDOW);
+            let node_dir = bundle.node_bin.parent().unwrap_or(Path::new("."));
+            let sys_root = std::env::var("SystemRoot").unwrap_or_else(|_| r"C:\Windows".to_owned());
+            format!("{};{sys_root}\\System32;{sys_root}", node_dir.display()).into()
+        };
+        #[cfg(not(windows))]
+        let path_env: std::ffi::OsString = bundle
+            .node_bin
+            .parent()
+            .unwrap_or(Path::new("/usr/bin"))
+            .as_os_str()
+            .to_owned();
         cmd.arg(&bundle.openwa_entry)
             .current_dir(&self.data_dir)
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
-            // Clear inherited host PATH so users never rely on system Node/Docker
-            .env("PATH", bundle.node_bin.parent().unwrap_or(Path::new("/usr/bin")))
+            // Keep bundled Node first; on Windows retain System32 for native DLL/TLS helpers.
+            .env("PATH", path_env)
             .env("NODE_ENV", "production")
             .env("BIND_HOST", "127.0.0.1")
             .env("PORT", chosen_port.to_string())
@@ -747,8 +763,19 @@ impl OpenWaSupervisor {
         if let Some(stdout) = child.stdout.take() {
             thread::spawn(move || {
                 let mut f = OpenOptions::new().create(true).append(true).open(&log_path_out).ok();
-                for line in BufReader::new(stdout).lines().map_while(Result::ok) {
-                    push_tail(&logs_out, f.as_mut(), line);
+                let mut reader = BufReader::new(stdout);
+                let mut buf = Vec::new();
+                loop {
+                    buf.clear();
+                    match reader.read_until(b'\n', &mut buf) {
+                        Ok(0) | Err(_) => break,
+                        Ok(_) => {
+                            while buf.ends_with(b"\n") || buf.ends_with(b"\r") {
+                                buf.pop();
+                            }
+                            push_tail(&logs_out, f.as_mut(), String::from_utf8_lossy(&buf).into_owned());
+                        }
+                    }
                 }
             });
         }
@@ -756,8 +783,23 @@ impl OpenWaSupervisor {
         if let Some(stderr) = child.stderr.take() {
             thread::spawn(move || {
                 let mut f = OpenOptions::new().create(true).append(true).open(&log_path).ok();
-                for line in BufReader::new(stderr).lines().map_while(Result::ok) {
-                    push_tail(&logs_err, f.as_mut(), format!("[err] {line}"));
+                let mut reader = BufReader::new(stderr);
+                let mut buf = Vec::new();
+                loop {
+                    buf.clear();
+                    match reader.read_until(b'\n', &mut buf) {
+                        Ok(0) | Err(_) => break,
+                        Ok(_) => {
+                            while buf.ends_with(b"\n") || buf.ends_with(b"\r") {
+                                buf.pop();
+                            }
+                            push_tail(
+                                &logs_err,
+                                f.as_mut(),
+                                format!("[err] {}", String::from_utf8_lossy(&buf)),
+                            );
+                        }
+                    }
                 }
             });
         }

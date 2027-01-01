@@ -112,6 +112,9 @@ jobs:
           if (Test-Path "assets\micro-llm") {
             Copy-Item -Recurse -Force "assets\micro-llm" "$stage\micro-llm"
           }
+          if (Test-Path "assets\wallpaper_qhd") {
+            Copy-Item -Recurse -Force "assets\wallpaper_qhd" "$stage\wallpaper_qhd"
+          }
           Copy-Item "THIRD_PARTY_NOTICES.md" "$stage\THIRD_PARTY_NOTICES.md"
           Copy-Item "README.md" "$stage\README.md"
           Copy-Item -Recurse -Force "adapters" "$stage\adapters"

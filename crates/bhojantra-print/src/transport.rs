@@ -108,9 +108,10 @@ pub fn dispatch_tcp_escpos(target: &str, payload: &[u8], timeout: Duration) -> R
     Ok(payload.len())
 }
 
-/// Dispatches raw ESC/POS bytes to a validated OS spooler queue (CUPS `lp -o raw`
-/// on macOS/Linux; zero shell interpolation). On Windows, returns a clear error
-/// until wired to the Win32 `OpenPrinterW`/`WritePrinter` spooler bridge.
+/// Dispatches raw ESC/POS bytes to a validated OS spooler queue:
+/// - macOS / Linux: CUPS `lp -o raw -d <queue>` (zero shell interpolation)
+/// - Windows: native Win32 `winspool.drv` (`OpenPrinterW` / `StartDocPrinterW` /
+///   `StartPagePrinter` / `WritePrinter` / `EndPagePrinter` / `EndDocPrinter` / `ClosePrinter`)
 pub fn dispatch_os_spooler(printer_name: &str, payload: &[u8]) -> Result<usize, String> {
     let safe_name = validate_os_printer_name(printer_name)?;
     #[cfg(unix)]
@@ -141,9 +142,83 @@ pub fn dispatch_os_spooler(printer_name: &str, payload: &[u8]) -> Result<usize, 
             Err(format!("CUPS lp rejected job for {safe_name}: {msg}"))
         }
     }
-    #[cfg(not(unix))]
+    #[cfg(windows)]
+    {
+        winspool::write_raw(&safe_name, payload)
+    }
+    #[cfg(all(not(unix), not(windows)))]
     {
         let _ = (safe_name, payload);
-        Err("Windows native spooler bridge requires Win32 WritePrinter host build".to_owned())
+        Err("OS print spooler is unsupported on this platform".to_owned())
+    }
+}
+
+#[cfg(windows)]
+mod winspool {
+    use std::ffi::{c_void, OsStr};
+    use std::os::windows::ffi::OsStrExt;
+    use std::ptr;
+
+    type HANDLE = *mut c_void;
+    type BOOL = i32;
+    type DWORD = u32;
+
+    #[repr(C)]
+    struct DOC_INFO_1W {
+        p_doc_name: *mut u16,
+        p_output_file: *mut u16,
+        p_datatype: *mut u16,
+    }
+
+    #[link(name = "winspool")]
+    extern "system" {
+        fn OpenPrinterW(name: *const u16, ph_printer: *mut HANDLE, defaults: *const c_void) -> BOOL;
+        fn StartDocPrinterW(h_printer: HANDLE, level: DWORD, p_doc_info: *const DOC_INFO_1W) -> DWORD;
+        fn EndDocPrinter(h_printer: HANDLE) -> BOOL;
+        fn StartPagePrinter(h_printer: HANDLE) -> BOOL;
+        fn EndPagePrinter(h_printer: HANDLE) -> BOOL;
+        fn WritePrinter(h_printer: HANDLE, p_buf: *const c_void, cb_buf: DWORD, pc_written: *mut DWORD) -> BOOL;
+        fn ClosePrinter(h_printer: HANDLE) -> BOOL;
+    }
+
+    fn wide(s: &str) -> Vec<u16> {
+        OsStr::new(s).encode_wide().chain(Some(0)).collect()
+    }
+
+    pub fn write_raw(printer_name: &str, payload: &[u8]) -> Result<usize, String> {
+        let mut p_name = wide(printer_name);
+        let mut doc_name = wide("BHOJANTRA Receipt");
+        let mut datatype = wide("RAW");
+        unsafe {
+            let mut h_printer: HANDLE = ptr::null_mut();
+            if OpenPrinterW(p_name.as_mut_ptr(), &mut h_printer, ptr::null()) == 0 || h_printer.is_null() {
+                return Err(format!("Win32 OpenPrinterW failed for '{printer_name}'"));
+            }
+            let doc_info = DOC_INFO_1W {
+                p_doc_name: doc_name.as_mut_ptr(),
+                p_output_file: ptr::null_mut(),
+                p_datatype: datatype.as_mut_ptr(),
+            };
+            let job_id = StartDocPrinterW(h_printer, 1, &doc_info);
+            if job_id == 0 {
+                let _ = ClosePrinter(h_printer);
+                return Err(format!("Win32 StartDocPrinterW failed for '{printer_name}'"));
+            }
+            if StartPagePrinter(h_printer) == 0 {
+                let _ = EndDocPrinter(h_printer);
+                let _ = ClosePrinter(h_printer);
+                return Err(format!("Win32 StartPagePrinter failed for '{printer_name}'"));
+            }
+            let mut written: DWORD = 0;
+            let len = DWORD::try_from(payload.len()).map_err(|_| "Print payload too large".to_owned())?;
+            let ok = WritePrinter(h_printer, payload.as_ptr() as *const c_void, len, &mut written);
+            let _ = EndPagePrinter(h_printer);
+            let _ = EndDocPrinter(h_printer);
+            let _ = ClosePrinter(h_printer);
+            if ok == 0 {
+                return Err(format!("Win32 WritePrinter failed for '{printer_name}'"));
+            }
+            Ok(written as usize)
+        }
     }
 }

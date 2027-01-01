@@ -114,10 +114,12 @@ pub fn play_voice_callout(text: &str, preset_idx: usize) -> Result<String, Strin
         }
         #[cfg(target_os = "windows")]
         {
+            use std::os::windows::process::CommandExt;
             let p_str = out_path.display().to_string().replace('\'', "''");
             let ps = format!("(New-Object Media.SoundPlayer '{p_str}').PlaySync()");
             let _ = std::process::Command::new("powershell")
-                .args(["-NoProfile", "-Command", &ps])
+                .args(["-NoProfile", "-WindowStyle", "Hidden", "-Command", &ps])
+                .creation_flags(0x0800_0000)
                 .spawn();
         }
     }

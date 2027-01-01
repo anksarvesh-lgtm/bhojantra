@@ -140,9 +140,11 @@ fn pick_image_file_native() -> Option<String> {
 
 #[cfg(target_os = "windows")]
 fn pick_image_file_native() -> Option<String> {
+    use std::os::windows::process::CommandExt;
     let ps = "Add-Type -AssemblyName System.Windows.Forms; $f=New-Object System.Windows.Forms.OpenFileDialog; $f.Filter='Images|*.png;*.jpg;*.jpeg;*.webp;*.gif'; if($f.ShowDialog() -eq 'OK'){ $f.FileName }";
     let out = std::process::Command::new("powershell")
         .args(["-NoProfile", "-Command", ps])
+        .creation_flags(0x0800_0000)
         .output()
         .ok()?;
     if !out.status.success() {
@@ -818,7 +820,13 @@ pub fn render_qr_only(ui: &mut Ui, state: &mut AppState, p: &Palette) {
                             #[cfg(target_os = "macos")]
                             let _ = std::process::Command::new("open").arg(&ordering_url).spawn();
                             #[cfg(windows)]
-                            let _ = std::process::Command::new("cmd").args(["/C", "start", "", &ordering_url]).spawn();
+                            {
+                                use std::os::windows::process::CommandExt;
+                                let _ = std::process::Command::new("cmd")
+                                    .args(["/C", "start", "", &ordering_url])
+                                    .creation_flags(0x0800_0000)
+                                    .spawn();
+                            }
                             toast_to_push = Some((ToastKind::Info, format!("Opened {ordering_url}")));
                         }
                         #[cfg(not(target_os = "android"))]

@@ -285,7 +285,13 @@ mod win {
             .arg(&app_arg)
             .spawn()
             .or_else(|_| Command::new("chrome").arg(&app_arg).spawn())
-            .or_else(|_| Command::new("cmd").args(["/C", "start", "", url]).spawn())
+            .or_else(|_| {
+                use std::os::windows::process::CommandExt;
+                Command::new("cmd")
+                    .args(["/C", "start", "", url])
+                    .creation_flags(0x0800_0000)
+                    .spawn()
+            })
             .map_err(|e| format!("Failed to open dashboard window ({url}): {e}"))?;
         let slot = DASH_CHILD.get_or_init(|| Mutex::new(None));
         *slot.lock().unwrap_or_else(|e| e.into_inner()) = Some(child);

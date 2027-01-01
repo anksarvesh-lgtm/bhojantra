@@ -171,9 +171,13 @@ pub fn push_order_notification(
                  $toast = [Windows.UI.Notifications.ToastNotification]::new($xml); \
                  [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('BHOJANTRA').Show($toast)"
             );
-            let _ = std::process::Command::new("powershell")
-                .args(["-NoProfile", "-WindowStyle", "Hidden", "-Command", &ps])
-                .output();
+            let mut cmd = std::process::Command::new("powershell");
+            cmd.args(["-NoProfile", "-WindowStyle", "Hidden", "-Command", &ps]);
+            {
+                use std::os::windows::process::CommandExt;
+                cmd.creation_flags(0x0800_0000);
+            }
+            let _ = cmd.output();
         });
     }
 }
