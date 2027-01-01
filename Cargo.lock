@@ -527,6 +527,7 @@ dependencies = [
  "bhojantra-ui",
  "eframe",
  "egui",
+ "image",
 ]
 
 [[package]]
