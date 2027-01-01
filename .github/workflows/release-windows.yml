@@ -125,6 +125,24 @@ jobs:
           Copy-Item "target\release\bhojantra-windows.exe" "dist\BHOJANTRA-1.0.0-windows-x64.exe" -Force
           Get-ChildItem dist\ | Format-Table Name, Length
 
+      - name: Build single-file Windows installer (BHOJANTRA-Setup-1.0.0-x64.exe)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $Iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $Iscc)) {
+            Write-Host "Installing Inno Setup 6 via Chocolatey..."
+            choco install innosetup --no-progress -y | Out-Host
+          }
+          if (-not (Test-Path $Iscc)) {
+            throw "ISCC.exe not found at $Iscc"
+          }
+          $SourceAbs = (Resolve-Path "dist\BHOJANTRA-1.0.0-windows-x64").Path
+          $OutAbs = (Resolve-Path "dist").Path
+          & $Iscc "/DAppVersion=1.0.0" "/DSourceDir=$SourceAbs" "/DOutputDir=$OutAbs" "apps\windows\installer.iss"
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed ($LASTEXITCODE)" }
+          Get-ChildItem dist\BHOJANTRA-Setup-*.exe | Format-Table Name, Length
+
       - name: Upload Windows binaries to GitHub Release
         shell: pwsh
         env:
@@ -135,4 +153,4 @@ jobs:
           if (-not (gh release view $tag 2>$null)) {
             gh release create $tag --title "BHOJANTRA $tag" --notes "Native builds for macOS, Windows, and Android."
           }
-          gh release upload $tag "dist\BHOJANTRA-1.0.0-windows-x64.zip" "dist\BHOJANTRA-1.0.0-windows-x64.exe" --clobber
+          gh release upload $tag "dist\BHOJANTRA-Setup-1.0.0-x64.exe" "dist\BHOJANTRA-1.0.0-windows-x64.zip" "dist\BHOJANTRA-1.0.0-windows-x64.exe" --clobber

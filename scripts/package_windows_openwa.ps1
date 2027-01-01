@@ -61,4 +61,14 @@ Copy-Item -Force "$SrcCopy\LICENSE" "$Bundle\OPENWA_LICENSE_MIT.txt"
 Copy-Item -Force (Join-Path $RepoRoot "native\adapters\openwa\openwa_client.py") "$Bundle\python-client\openwa_client.py"
 
 Write-Host "Windows x64 OpenWA bundle staged at $Bundle"
-Write-Host "Package with Inno Setup (iscc) or WiX placing openwa-bundle\ next to bhojantra-windows.exe."
+$Iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+$SuiteDir = Join-Path $PSScriptRoot "..\dist\BHOJANTRA-1.0.0-windows-x64"
+if ((Test-Path $Iscc) -and (Test-Path $SuiteDir)) {
+    $IssPath = Join-Path $PSScriptRoot "..\apps\windows\installer.iss"
+    $OutDir = Join-Path $PSScriptRoot "..\dist"
+    & $Iscc "/DAppVersion=1.0.0" "/DSourceDir=$((Resolve-Path $SuiteDir).Path)" "/DOutputDir=$((Resolve-Path $OutDir).Path)" $IssPath
+    if ($LASTEXITCODE -ne 0) { throw "ISCC installer build failed ($LASTEXITCODE)" }
+    Write-Host "Built single-file installer at $OutDir\BHOJANTRA-Setup-1.0.0-x64.exe"
+} else {
+    Write-Host "Package with Inno Setup using: iscc apps\windows\installer.iss (places openwa-bundle\ next to BHOJANTRA.exe)."
+}

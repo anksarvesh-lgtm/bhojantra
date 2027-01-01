@@ -23,14 +23,15 @@ Pre-built native apps are available on the [GitHub Releases page](https://github
 | Platform | File | Notes |
 | :--- | :--- | :--- |
 | **macOS (`arm64`)** | [`BHOJANTRA-1.0.0-arm64.dmg`](https://github.com/anksarvesh-lgtm/bhojantra/releases/download/v1.0.0/BHOJANTRA-1.0.0-arm64.dmg) | Ad-hoc signed Apple Silicon bundle with animated wallpaper & OpenWA sidecar |
-| **Windows (`x64`)** | [`BHOJANTRA-1.0.0-windows-x64.exe`](https://github.com/anksarvesh-lgtm/bhojantra/releases/download/v1.0.0/BHOJANTRA-1.0.0-windows-x64.exe) | Standalone native DX12/Vulkan desktop binary (built on GitHub Actions `windows-latest`) |
-| **Windows (`x64` Suite)** | [`BHOJANTRA-1.0.0-windows-x64.zip`](https://github.com/anksarvesh-lgtm/bhojantra/releases/download/v1.0.0/BHOJANTRA-1.0.0-windows-x64.zip) | Complete ~252 MB suite: `BHOJANTRA.exe`, `bhojantra-server.exe`, `bhojantra-print-agent.exe`, bundled **OpenWA (`8c20217`, Node `v22.24.0`, Python `3.12.16`)**, **Local AI (`micro-llm/`)**, **QHD Wallpaper (`wallpaper_qhd/`)**, `adapters/`, and notices |
+| **Windows (`x64` Installer)** | [`BHOJANTRA-Setup-1.0.0-x64.exe`](https://github.com/anksarvesh-lgtm/bhojantra/releases/download/v1.0.0/BHOJANTRA-Setup-1.0.0-x64.exe) | **Recommended single-file setup `.exe`** — installs everything (app, server, print agent, OpenWA, Node, Python, Local AI, QHD wallpaper, Desktop & Start Menu shortcuts, uninstaller) with no admin prompt |
+| **Windows (`x64` Portable)** | [`BHOJANTRA-1.0.0-windows-x64.zip`](https://github.com/anksarvesh-lgtm/bhojantra/releases/download/v1.0.0/BHOJANTRA-1.0.0-windows-x64.zip) | Complete portable suite zip (~252 MB): extract once and run `BHOJANTRA.exe` |
+| **Windows (`x64` Core Only)** | [`BHOJANTRA-1.0.0-windows-x64.exe`](https://github.com/anksarvesh-lgtm/bhojantra/releases/download/v1.0.0/BHOJANTRA-1.0.0-windows-x64.exe) | Standalone desktop binary only (without OpenWA, Node, Python, server, print agent, or QHD wallpaper) |
 | **Android — Founder** | [`BHOJANTRA-Founder-debug.apk`](https://github.com/anksarvesh-lgtm/bhojantra/releases/download/v1.0.0/BHOJANTRA-Founder-debug.apk) | `arm64-v8a` + `x86_64`, debug-signed |
 | **Android — Staff** | [`BHOJANTRA-Staff-debug.apk`](https://github.com/anksarvesh-lgtm/bhojantra/releases/download/v1.0.0/BHOJANTRA-Staff-debug.apk) | `arm64-v8a` + `x86_64`, debug-signed |
 | **Android — Attendance** | [`BHOJANTRA-Attendance-debug.apk`](https://github.com/anksarvesh-lgtm/bhojantra/releases/download/v1.0.0/BHOJANTRA-Attendance-debug.apk) | Includes on-device `MobileFaceNet-192` TFLite face enrollment |
 | **Android — Kitchen** | [`BHOJANTRA-Kitchen-debug.apk`](https://github.com/anksarvesh-lgtm/bhojantra/releases/download/v1.0.0/BHOJANTRA-Kitchen-debug.apk) | Dedicated KDS queue APK (`arm64-v8a` + `x86_64`) |
 
-> **Security Note:** On macOS, because the DMG is ad-hoc signed rather than Apple Developer ID notarized, right-click the app and choose **Open** (or run `xattr -dr com.apple.quarantine /Applications/BHOJANTRA.app`). On Android, APKs are debug-signed for sideloading.
+> **Security Note:** On macOS, because the DMG is ad-hoc signed rather than Apple Developer ID notarized, right-click the app and choose **Open** (or run `xattr -dr com.apple.quarantine /Applications/BHOJANTRA.app`). On Windows, if SmartScreen warns about an unrecognized publisher, click **More info → Run anyway** (the installer is unsigned). On Android, APKs are debug-signed for sideloading.
 
 ---
 
