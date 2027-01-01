@@ -457,7 +457,7 @@ fn openwa_setup_ui() -> &'static std::sync::Mutex<OpenWaSetupUiState> {
         std::sync::OnceLock::new();
     STATE.get_or_init(|| {
         std::sync::Mutex::new(OpenWaSetupUiState {
-            mode: bhojantra_messaging::setup::SetupMode::Docker,
+            mode: bhojantra_messaging::setup::SetupMode::Node,
             probe: None,
             plan: None,
             last_error: String::new(),
@@ -495,7 +495,7 @@ pub fn render_openwa_setup_panel(ui: &mut Ui, state: &mut AppState, p: &Palette)
     glass_card(ui, p, |ui| {
         ui.horizontal_wrapped(|ui| {
             ui.label(
-                RichText::new("WhatsApp Auto-Setup (Python + Docker · Desktop)")
+                RichText::new("WhatsApp Auto-Setup (Node.js · OpenWA Desktop)")
                     .size(15.5)
                     .strong()
                     .color(p.ink),
@@ -515,14 +515,26 @@ pub fn render_openwa_setup_panel(ui: &mut Ui, state: &mut AppState, p: &Palette)
                 );
                 pill(
                     ui,
-                    if pr.docker.found { "Docker OK" } else { "Docker Missing" },
-                    if pr.docker.found { PillTone::Ok } else { PillTone::Warn },
+                    if pr.node_meets_openwa {
+                        "Node OK (>=22.19)"
+                    } else if pr.node.found {
+                        "Node Outdated (<22.19)"
+                    } else {
+                        "Node Missing"
+                    },
+                    if pr.node_meets_openwa {
+                        PillTone::Ok
+                    } else if pr.node.found {
+                        PillTone::Warn
+                    } else {
+                        PillTone::Bad
+                    },
                     p,
                 );
                 pill(
                     ui,
-                    if pr.docker.running { "Daemon Running" } else { "Daemon Stopped" },
-                    if pr.docker.running { PillTone::Ok } else { PillTone::Warn },
+                    if pr.docker.found { "Docker OK" } else { "Docker Optional" },
+                    if pr.docker.found { PillTone::Ok } else { PillTone::Warn },
                     p,
                 );
                 pill(
@@ -538,7 +550,7 @@ pub fn render_openwa_setup_panel(ui: &mut Ui, state: &mut AppState, p: &Palette)
         ui.add_space(4.0);
         ui.label(
             RichText::new(
-                "Runs the pre-planned stdlib script native/adapters/openwa/setup_openwa.py to inspect and install Docker Desktop / Python / OpenWA (MIT) bound strictly to 127.0.0.1:2785. Never runs remote curl|sh scripts or bypasses OS password/UAC prompts.",
+                "Pre-selected to download/upgrade latest Node.js LTS (>=22.19) for OpenWA (MIT) via Homebrew (macOS) or winget (Windows), bound strictly to 127.0.0.1:2785. Never runs remote curl|sh scripts or bypasses OS password/UAC prompts.",
             )
             .size(12.2)
             .color(p.muted),
@@ -550,11 +562,11 @@ pub fn render_openwa_setup_panel(ui: &mut Ui, state: &mut AppState, p: &Palette)
         let mut do_probe = false;
         let mut do_copy_path = false;
         ui.horizontal_wrapped(|ui| {
-            if chip_tab(ui, "Docker (Recommended)", mode == SetupMode::Docker, p).clicked() {
-                new_mode = SetupMode::Docker;
-            }
-            if chip_tab(ui, "Local Node.js", mode == SetupMode::Node, p).clicked() {
+            if chip_tab(ui, "Node.js Latest (Default)", mode == SetupMode::Node, p).clicked() {
                 new_mode = SetupMode::Node;
+            }
+            if chip_tab(ui, "Docker", mode == SetupMode::Docker, p).clicked() {
+                new_mode = SetupMode::Docker;
             }
             if btn_secondary(ui, "Check Environment & Load Plan", p, 30.0).clicked() {
                 do_probe = true;
@@ -662,7 +674,7 @@ pub fn render_openwa_setup_panel(ui: &mut Ui, state: &mut AppState, p: &Palette)
         if ui
             .checkbox(
                 &mut consent_checked,
-                "I approve running the listed install/start commands above (macOS brew / Windows winget + Docker Compose).",
+                "I approve running the listed install/upgrade commands above (Node.js LTS via macOS brew / Windows winget, or Docker).",
             )
             .changed()
         {

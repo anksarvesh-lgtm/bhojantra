@@ -2101,7 +2101,7 @@ impl ServerState {
         let mode = serde_json::from_slice::<Value>(&req.body)
             .ok()
             .and_then(|v| v.get("mode").and_then(Value::as_str).map(bhojantra_messaging::setup::SetupMode::from_str_lossy))
-            .unwrap_or(bhojantra_messaging::setup::SetupMode::Docker);
+            .unwrap_or(bhojantra_messaging::setup::SetupMode::Node);
         match bhojantra_messaging::setup::build_whatsapp_setup_plan(mode) {
             Ok(plan) => HttpResponse::json("200 OK", json!({ "ok": true, "plan": plan })),
             Err(err) => HttpResponse::json("503 Service Unavailable", json!({ "ok": false, "error": "PLAN_UNAVAILABLE", "message": err })),
@@ -2120,7 +2120,7 @@ impl ServerState {
             .get("mode")
             .and_then(Value::as_str)
             .map(bhojantra_messaging::setup::SetupMode::from_str_lossy)
-            .unwrap_or(bhojantra_messaging::setup::SetupMode::Docker);
+            .unwrap_or(bhojantra_messaging::setup::SetupMode::Node);
         let dry_run = v.get("dry_run").and_then(Value::as_bool).unwrap_or(true);
         let confirm = v.get("confirm").and_then(Value::as_bool).unwrap_or(false);
         if !dry_run && !confirm {

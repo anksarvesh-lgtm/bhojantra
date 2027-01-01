@@ -15,10 +15,11 @@ use std::process::{Child, Command, Stdio};
 use std::sync::{Arc, Mutex};
 use std::thread;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum SetupMode {
     Docker,
+    #[default]
     Node,
 }
 
@@ -32,8 +33,8 @@ impl SetupMode {
 
     pub fn from_str_lossy(raw: &str) -> Self {
         match raw.trim().to_ascii_lowercase().as_str() {
-            "node" | "local_node" | "nodejs" => SetupMode::Node,
-            _ => SetupMode::Docker,
+            "docker" | "container" => SetupMode::Docker,
+            _ => SetupMode::Node,
         }
     }
 }
@@ -83,6 +84,8 @@ pub struct EnvironmentProbe {
     pub winget: ToolStatus,
     pub wsl: WslStatus,
     pub node: ToolStatus,
+    #[serde(default)]
+    pub node_meets_openwa: bool,
     pub npm: ToolStatus,
     pub git: ToolStatus,
     pub openwa_healthy: bool,
@@ -493,13 +496,19 @@ mod tests {
         let probe = probe_whatsapp_environment().expect("probe succeeds");
         assert!(!probe.os.is_empty());
 
+        let node_plan = build_whatsapp_setup_plan(SetupMode::Node).expect("node plan succeeds");
+        assert_eq!(node_plan.mode, "node");
+        assert!(!node_plan.steps.is_empty());
+        assert_eq!(SetupMode::default(), SetupMode::Node);
+        assert_eq!(SetupMode::from_str_lossy(""), SetupMode::Node);
+
         let plan = build_whatsapp_setup_plan(SetupMode::Docker).expect("docker plan succeeds");
         assert_eq!(plan.mode, "docker");
         assert!(!plan.steps.is_empty());
 
         let runner = OpenWaSetupRunner::new();
-        assert!(runner.start(SetupMode::Docker, false, false).is_err());
-        runner.start(SetupMode::Docker, true, false).expect("dry-run starts");
+        assert!(runner.start(SetupMode::Node, false, false).is_err());
+        runner.start(SetupMode::Node, true, false).expect("dry-run starts");
         for _ in 0..400 {
             let snap = runner.snapshot();
             if !snap.running {

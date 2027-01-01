@@ -8,8 +8,8 @@ Isolated inside native/adapters/openwa/ per AGENTS.md adapter boundary.
 
 Commands:
   python3 setup_openwa.py probe
-  python3 setup_openwa.py plan [--mode docker|node]
-  python3 setup_openwa.py run [--mode docker|node] [--dry-run | --yes]
+  python3 setup_openwa.py plan [--mode node|docker]
+  python3 setup_openwa.py run [--mode node|docker] [--dry-run | --yes]
 """
 
 from __future__ import annotations
@@ -18,6 +18,7 @@ import argparse
 import json
 import os
 import platform
+import re
 import secrets
 import shutil
 import subprocess
@@ -89,6 +90,20 @@ def check_http_openwa(timeout: float = 1.5) -> Tuple[bool, str]:
     return False, "No HTTP response on 127.0.0.1:2785"
 
 
+def parse_node_version(ver_str: str) -> Optional[Tuple[int, int, int]]:
+    m = re.search(r"v?(\d+)\.(\d+)\.(\d+)", ver_str or "")
+    if not m:
+        return None
+    return int(m.group(1)), int(m.group(2)), int(m.group(3))
+
+
+def node_meets_openwa(ver_str: str, min_major: int = 22, min_minor: int = 19) -> bool:
+    parsed = parse_node_version(ver_str)
+    if not parsed:
+        return False
+    return (parsed[0], parsed[1]) >= (min_major, min_minor)
+
+
 def probe_environment() -> Dict[str, object]:
     sys_name = sys.platform  # darwin | win32 | linux
     arch = platform.machine()
@@ -120,6 +135,7 @@ def probe_environment() -> Dict[str, object]:
     node_found, node_path, node_ver = check_tool("node", ["--version"])
     npm_found, npm_path, npm_ver = check_tool("npm", ["--version"])
     git_found, git_path, git_ver = check_tool("git", ["--version"])
+    node_ok = bool(node_found and npm_found and node_meets_openwa(node_ver))
 
     openwa_dockerfile = OPENWA_REPO_DIR / "Dockerfile"
     openwa_pkg = OPENWA_REPO_DIR / "package.json"
@@ -146,6 +162,7 @@ def probe_environment() -> Dict[str, object]:
         "winget": {"found": winget_found, "path": winget_path, "version": winget_ver},
         "wsl": {"found": wsl_found, "ready": wsl_ready},
         "node": {"found": node_found, "path": node_path, "version": node_ver},
+        "node_meets_openwa": node_ok,
         "npm": {"found": npm_found, "path": npm_path, "version": npm_ver},
         "git": {"found": git_found, "path": git_path, "version": git_ver},
         "openwa_healthy": healthy,
@@ -174,7 +191,7 @@ def make_step(
     }
 
 
-def build_plan(probe: Dict[str, object], mode: str = "docker") -> Dict[str, object]:
+def build_plan(probe: Dict[str, object], mode: str = "node") -> Dict[str, object]:
     os_name = str(probe["os"])
     steps: List[Dict[str, object]] = []
 
@@ -215,34 +232,94 @@ def build_plan(probe: Dict[str, object], mode: str = "docker") -> Dict[str, obje
     if mode == "node":
         node = probe["node"]
         npm = probe["npm"]
-        assert isinstance(node, dict) and isinstance(npm, dict)
-        if node["found"] and npm["found"]:
+        brew = probe["brew"]
+        winget = probe["winget"]
+        node_ok = bool(probe.get("node_meets_openwa"))
+        assert isinstance(node, dict) and isinstance(npm, dict) and isinstance(brew, dict) and isinstance(winget, dict)
+        if node_ok:
             steps.append(
                 make_step(
                     "check_node",
-                    f"Node.js ready ({node['version']})",
+                    f"Node.js ready ({node['version']}, meets OpenWA >=22.19)",
                     ["node", "--version"],
                     status="skip_ready",
                 )
             )
         elif os_name == "darwin":
-            steps.append(
-                make_step(
-                    "install_node",
-                    "Install Node.js LTS via Homebrew",
-                    ["brew", "install", "node"],
+            if brew["found"]:
+                if node["found"]:
+                    steps.append(
+                        make_step(
+                            "upgrade_node",
+                            f"Upgrade Node.js ({node['version']} -> latest, OpenWA needs >=22.19)",
+                            ["brew", "upgrade", "node"],
+                            note="Upgrades Node.js via Homebrew to meet OpenWA engine requirement.",
+                        )
+                    )
+                else:
+                    steps.append(
+                        make_step(
+                            "install_node",
+                            "Download & install latest Node.js via Homebrew",
+                            ["brew", "install", "node"],
+                            note="Installs latest Node.js (>=22.19) with npm.",
+                        )
+                    )
+            else:
+                steps.append(
+                    make_step(
+                        "install_node_manual",
+                        "Download latest Node.js LTS (>=22.19) from nodejs.org",
+                        ["open", "https://nodejs.org/en/download"],
+                        manual_only=True,
+                        note="Homebrew was not detected. Install Node.js LTS >=22.19 manually, then re-run.",
+                    )
                 )
-            )
         elif os_name == "win32":
+            if winget["found"]:
+                if node["found"]:
+                    steps.append(
+                        make_step(
+                            "upgrade_node",
+                            f"Upgrade Node.js LTS ({node['version']} -> latest, OpenWA needs >=22.19)",
+                            [
+                                "winget", "upgrade", "-e", "--id", "OpenJS.NodeJS.LTS",
+                                "--accept-source-agreements", "--accept-package-agreements",
+                            ],
+                            requires_elevation=True,
+                            note="Windows may show a UAC prompt. Reopen BHOJANTRA after upgrade so PATH refreshes.",
+                        )
+                    )
+                else:
+                    steps.append(
+                        make_step(
+                            "install_node",
+                            "Download & install latest Node.js LTS (>=22.19) via winget",
+                            [
+                                "winget", "install", "-e", "--id", "OpenJS.NodeJS.LTS",
+                                "--accept-source-agreements", "--accept-package-agreements",
+                            ],
+                            requires_elevation=True,
+                            note="Installs Node.js LTS (>=22.19) for OpenWA. Reopen BHOJANTRA afterward if PATH needs refresh.",
+                        )
+                    )
+            else:
+                steps.append(
+                    make_step(
+                        "install_node_manual",
+                        "Download latest Node.js LTS (>=22.19) from nodejs.org",
+                        ["cmd", "/c", "start", "https://nodejs.org/en/download"],
+                        manual_only=True,
+                        note="winget was not detected on this Windows installation.",
+                    )
+                )
+        else:
             steps.append(
                 make_step(
-                    "install_node",
-                    "Install Node.js LTS via winget",
-                    [
-                        "winget", "install", "-e", "--id", "OpenJS.NodeJS.LTS",
-                        "--accept-source-agreements", "--accept-package-agreements",
-                    ],
-                    requires_elevation=True,
+                    "install_node_manual",
+                    "Install latest Node.js LTS (>=22.19) from nodejs.org",
+                    ["echo", "Install Node.js LTS >=22.19 from https://nodejs.org/en/download"],
+                    manual_only=True,
                 )
             )
         steps.append(
@@ -254,6 +331,15 @@ def build_plan(probe: Dict[str, object], mode: str = "docker") -> Dict[str, obje
                 note="Secrets are written locally (0600 on macOS) and never printed.",
             )
         )
+        if not probe["openwa_repo_found"]:
+            steps.append(
+                make_step(
+                    "clone_openwa",
+                    "Clone upstream OpenWA beside native/ (MIT License)",
+                    ["git", "clone", "--depth", "1", "https://github.com/rmyndharis/OpenWA.git", str(OPENWA_REPO_DIR)],
+                    note="Clones MIT-licensed upstream OpenWA beside native/ when online.",
+                )
+            )
         steps.append(
             make_step(
                 "npm_ci",
@@ -268,7 +354,7 @@ def build_plan(probe: Dict[str, object], mode: str = "docker") -> Dict[str, obje
                 "Start OpenWA API server on 127.0.0.1:2785",
                 ["npm", "--prefix", str(OPENWA_REPO_DIR), "run", "start"],
                 manual_only=True,
-                note="Long-running server — run in a dedicated terminal or switch to Docker mode for background restart.",
+                note="Long-running server — or use the bundled OpenWA sidecar launched automatically by BHOJANTRA.",
             )
         )
         return {"mode": mode, "os": os_name, "steps": steps}
@@ -557,10 +643,10 @@ def main() -> int:
     sub.add_parser("probe", help="Inspect Python, Docker, Compose, brew/winget, Node, OpenWA")
 
     p_plan = sub.add_parser("plan", help="Print ordered pre-planned setup steps as JSON")
-    p_plan.add_argument("--mode", choices=("docker", "node"), default="docker")
+    p_plan.add_argument("--mode", choices=("node", "docker"), default="node")
 
     p_run = sub.add_parser("run", help="Execute pre-planned setup steps")
-    p_run.add_argument("--mode", choices=("docker", "node"), default="docker")
+    p_run.add_argument("--mode", choices=("node", "docker"), default="node")
     p_run.add_argument("--dry-run", action="store_true", help="Preview commands without executing")
     p_run.add_argument("--yes", action="store_true", help="Confirm execution of install/start commands")
 
