@@ -490,7 +490,7 @@ def execute_plan(plan: Dict[str, object], dry_run: bool) -> int:
             print(f"  NOTE: {step['note']}", flush=True)
 
         if status == "skip_ready":
-            print("  [OK] Already ready — skipped.", flush=True)
+            print("  [OK] Already ready - skipped.", flush=True)
             continue
         if manual_only:
             print("  [MANUAL] User action required; stopping auto-run cleanly.", flush=True)
@@ -545,6 +545,12 @@ def execute_plan(plan: Dict[str, object], dry_run: bool) -> int:
 
 
 def main() -> int:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(encoding="utf-8", errors="replace")
+            except Exception:
+                pass
     parser = argparse.ArgumentParser(description="BHOJANTRA OpenWA desktop setup orchestrator")
     sub = parser.add_subparsers(dest="action", required=True)
 

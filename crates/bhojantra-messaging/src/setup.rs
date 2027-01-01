@@ -239,6 +239,8 @@ impl OpenWaSetupRunner {
                 .arg("--mode")
                 .arg(mode.as_arg())
                 .arg(if dry_run { "--dry-run" } else { "--yes" })
+                .env("PYTHONUTF8", "1")
+                .env("PYTHONIOENCODING", "utf-8")
                 .current_dir(&adapter_dir)
                 .stdout(Stdio::piped())
                 .stderr(Stdio::piped());
@@ -285,6 +287,24 @@ impl OpenWaSetupRunner {
     }
 }
 
+fn read_lossy_lines<R: std::io::Read>(pipe: R, mut on_line: impl FnMut(String)) {
+    let mut reader = BufReader::new(pipe);
+    let mut buf = Vec::new();
+    loop {
+        buf.clear();
+        match reader.read_until(b'\n', &mut buf) {
+            Ok(0) => break,
+            Ok(_) => {
+                while buf.ends_with(b"\n") || buf.ends_with(b"\r") {
+                    buf.pop();
+                }
+                on_line(String::from_utf8_lossy(&buf).into_owned());
+            }
+            Err(_) => break,
+        }
+    }
+}
+
 fn collect_stream(child: &mut Child, inner: &Arc<Mutex<SharedRunner>>) {
     let stdout = child.stdout.take();
     let stderr = child.stderr.take();
@@ -292,22 +312,22 @@ fn collect_stream(child: &mut Child, inner: &Arc<Mutex<SharedRunner>>) {
     let t_err = stderr.map(|err_pipe| {
         let inner_c = inner.clone();
         thread::spawn(move || {
-            for line in BufReader::new(err_pipe).lines().map_while(Result::ok) {
+            read_lossy_lines(err_pipe, |line| {
                 let mut g = inner_c.lock().expect("openwa setup mutex");
                 if g.snapshot.logs.len() < 400 {
                     g.snapshot.logs.push(format!("[stderr] {line}"));
                 }
-            }
+            });
         })
     });
 
     if let Some(out_pipe) = stdout {
-        for line in BufReader::new(out_pipe).lines().map_while(Result::ok) {
+        read_lossy_lines(out_pipe, |line| {
             let mut g = inner.lock().expect("openwa setup mutex");
             if g.snapshot.logs.len() < 400 {
                 g.snapshot.logs.push(line);
             }
-        }
+        });
     }
     if let Some(h) = t_err {
         let _ = h.join();
@@ -393,6 +413,8 @@ pub fn probe_whatsapp_environment() -> Result<EnvironmentProbe, String> {
     let out = cmd
         .arg(&script)
         .arg("probe")
+        .env("PYTHONUTF8", "1")
+        .env("PYTHONIOENCODING", "utf-8")
         .current_dir(&adapter_dir)
         .output()
         .map_err(|e| format!("Failed to invoke Python probe: {e}"))?;
@@ -423,6 +445,8 @@ pub fn build_whatsapp_setup_plan(mode: SetupMode) -> Result<SetupPlan, String> {
         .arg("plan")
         .arg("--mode")
         .arg(mode.as_arg())
+        .env("PYTHONUTF8", "1")
+        .env("PYTHONIOENCODING", "utf-8")
         .current_dir(&adapter_dir)
         .output()
         .map_err(|e| format!("Failed to invoke Python planner: {e}"))?;
