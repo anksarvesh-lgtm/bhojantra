@@ -35,9 +35,15 @@ pub struct ChatMessage {
 fn chat_log() -> &'static Mutex<Vec<ChatMessage>> {
     static LOG: OnceLock<Mutex<Vec<ChatMessage>>> = OnceLock::new();
     LOG.get_or_init(|| {
+        let auto_lbl = loaded_model_label();
+        let intro = if let Some(ml) = auto_lbl {
+            format!("Namaste! I am the Campus Wali Coffee offline assistant (Local AI loaded: {ml}). Ask me about menu & prices, sold-out items, online/pending orders, draft bills, kitchen ready tickets, today's sales, branch GPS range, or track an order (e.g. ORD-1041 or 10-digit mobile).")
+        } else {
+            "Namaste! I am the Campus Wali Coffee offline assistant. Ask me about menu & prices, sold-out items, online/pending orders, draft bills, kitchen ready tickets, today's sales, branch GPS range, or track an order (e.g. ORD-1041 or 10-digit mobile). Load a llama2.c .bin model below to enable on-device micro-llm generation.".to_owned()
+        };
         Mutex::new(vec![ChatMessage {
             from_user: false,
-            text: "Namaste! I am the Campus Wali Coffee offline assistant. Ask me about menu & prices, sold-out items, online/pending orders, draft bills, kitchen ready tickets, today's sales, branch GPS range, or track an order (e.g. ORD-1041 or 10-digit mobile). Load a llama2.c .bin model below to enable on-device micro-llm generation.".to_owned(),
+            text: intro,
             engine: "Cafe Engine",
         }])
     })
@@ -235,17 +241,58 @@ pub fn answer_chat_query(state: &AppState, query: &str) -> (&'static str, String
     }
 }
 
+pub fn locate_bundled_models_dir() -> Option<std::path::PathBuf> {
+    let mut candidates: Vec<std::path::PathBuf> = Vec::new();
+    if let Ok(env_dir) = std::env::var("MICRO_LLM_DATA_DIR") {
+        let t = env_dir.trim();
+        if !t.is_empty() {
+            candidates.push(std::path::PathBuf::from(t));
+        }
+    }
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            // macOS: BHOJANTRA.app/Contents/MacOS/../Resources/micro-llm
+            candidates.push(dir.join("../Resources/micro-llm"));
+            // Windows & flat portable layout: <exe_dir>/micro-llm
+            candidates.push(dir.join("micro-llm"));
+        }
+    }
+    if let Ok(cwd) = std::env::current_dir() {
+        candidates.push(cwd.join("assets/micro-llm"));
+        candidates.push(cwd.join("native/assets/micro-llm"));
+    }
+    candidates.into_iter().find(|d| {
+        d.join("stories260K.bin").is_file() && d.join("tok512_stories.bin").is_file()
+    })
+}
+
+fn try_auto_load_bundled() -> RuntimeHolder {
+    let mut holder = RuntimeHolder {
+        model: None,
+        tokenizer: None,
+        summary: None,
+        last_tok_s: 0.0,
+        last_golden: None,
+    };
+    if let Some(dir) = locate_bundled_models_dir() {
+        let mp = dir.join("stories260K.bin");
+        let tp = dir.join("tok512_stories.bin");
+        if let Ok(model) = Transformer::load_from_file(&mp, DEFAULT_MAX_MODEL_BYTES) {
+            let mut sum = model.summary();
+            sum.source_label = "stories260K.bin (bundled)".to_owned();
+            if let Ok(tok) = Tokenizer::load_from_file(&tp, sum.config.vocab_size) {
+                holder.model = Some(model);
+                holder.tokenizer = Some(tok);
+                holder.summary = Some(sum);
+            }
+        }
+    }
+    holder
+}
+
 fn runtime() -> &'static Mutex<RuntimeHolder> {
     static HOLDER: OnceLock<Mutex<RuntimeHolder>> = OnceLock::new();
-    HOLDER.get_or_init(|| {
-        Mutex::new(RuntimeHolder {
-            model: None,
-            tokenizer: None,
-            summary: None,
-            last_tok_s: 0.0,
-            last_golden: None,
-        })
-    })
+    HOLDER.get_or_init(|| Mutex::new(try_auto_load_bundled()))
 }
 
 pub fn render_tab(ui: &mut Ui, state: &mut AppState, p: &Palette) {

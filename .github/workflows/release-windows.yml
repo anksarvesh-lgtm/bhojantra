@@ -33,9 +33,66 @@ jobs:
       - name: Build Windows release binaries
         run: cargo build --release -p bhojantra-windows -p bhojantra-server -p bhojantra-print
 
-      - name: Package BHOJANTRA Windows x64 zip
+      - name: Stage Windows x64 OpenWA bundle (Node 22 + Python 3.12 + OpenWA v0.43.0)
         shell: pwsh
         run: |
+          $ErrorActionPreference = "Stop"
+          $Stage = "build\openwa-stage-win"
+          $Bundle = "dist\BHOJANTRA-1.0.0-windows-x64\openwa-bundle"
+          $NodeVer = "v22.24.0"
+          $PyTag = "20261215"
+          $PyFile = "cpython-3.12.16+$PyTag-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+          $OpenWaCommit = "8c20217a7004604c5f62600e4633b5be823f84f5"
+
+          Remove-Item -Recurse -Force $Stage, "dist\BHOJANTRA-1.0.0-windows-x64" -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force -Path $Stage, $Bundle | Out-Null
+
+          # 1) Download & SHA-256 verify Node 22 LTS win-x64 (exact match to macOS bundle)
+          $NodeZip = "$Stage\node-$NodeVer-win-x64.zip"
+          Invoke-WebRequest -Uri "https://nodejs.org/dist/$NodeVer/node-$NodeVer-win-x64.zip" -OutFile $NodeZip
+          $ShaLine = (Invoke-WebRequest -Uri "https://nodejs.org/dist/$NodeVer/SHASUMS256.txt").Content -split "`n" | Where-Object { $_ -match "node-$NodeVer-win-x64\.zip$" }
+          $Expected = ($ShaLine -split "\s+")[0].Trim()
+          $Actual = (Get-FileHash -Algorithm SHA256 $NodeZip).Hash.ToLower()
+          if ($Expected -ne $Actual) { throw "Node SHA-256 mismatch: expected $Expected got $Actual" }
+          Expand-Archive -Path $NodeZip -DestinationPath $Stage -Force
+          Move-Item "$Stage\node-$NodeVer-win-x64" "$Bundle\node"
+
+          # 2) Download & extract standalone Python 3.12 win-x64 (exact match to macOS bundle)
+          $PyTar = "$Stage\$PyFile"
+          Invoke-WebRequest -Uri "https://github.com/astral-sh/python-build-standalone/releases/download/$PyTag/$PyFile" -OutFile $PyTar
+          New-Item -ItemType Directory -Force -Path "$Bundle\python" | Out-Null
+          tar -xzf $PyTar -C "$Bundle\python" --strip-components=1
+
+          # 3) Clone & build unmodified OpenWA at exact commit used on macOS
+          git config --global core.longpaths true
+          $SrcCopy = "$Stage\openwa-src"
+          git clone https://github.com/rmyndharis/OpenWA.git $SrcCopy
+          Push-Location $SrcCopy
+          git checkout $OpenWaCommit
+          $env:PATH = "$((Resolve-Path "$Bundle\node").Path);$env:PATH"
+          $env:PUPPETEER_SKIP_DOWNLOAD = "true"
+          & npm.cmd ci --no-audit --no-fund
+          & npm.cmd run build
+          & npm.cmd --prefix dashboard ci --no-audit --no-fund
+          & npm.cmd --prefix dashboard run build
+          & npm.cmd prune --omit=dev --no-audit --no-fund
+          Pop-Location
+
+          # 4) Assemble identical directory layout expected by supervisor.rs
+          New-Item -ItemType Directory -Force -Path "$Bundle\openwa\dashboard", "$Bundle\python-client" | Out-Null
+          Copy-Item -Recurse -Force "$SrcCopy\dist" "$Bundle\openwa\dist"
+          Copy-Item -Recurse -Force "$SrcCopy\node_modules" "$Bundle\openwa\node_modules"
+          Copy-Item -Recurse -Force "$SrcCopy\dashboard\dist" "$Bundle\openwa\dashboard\dist"
+          Copy-Item -Force "$SrcCopy\package.json" "$Bundle\openwa\package.json"
+          Copy-Item -Force "$SrcCopy\LICENSE" "$Bundle\openwa\LICENSE"
+          Copy-Item -Force "$SrcCopy\LICENSE" "$Bundle\OPENWA_LICENSE_MIT.txt"
+          Copy-Item -Force "adapters\openwa\openwa_client.py" "$Bundle\python-client\openwa_client.py"
+          Write-Host "Staged OpenWA bundle OK."
+
+      - name: Package BHOJANTRA Windows x64 Suite (App + Server + Print + OpenWA + Local AI)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
           $stage = "dist\BHOJANTRA-1.0.0-windows-x64"
           New-Item -ItemType Directory -Force -Path $stage | Out-Null
           Copy-Item "target\release\bhojantra-windows.exe" "$stage\BHOJANTRA.exe"
@@ -43,12 +100,18 @@ jobs:
           if (Test-Path "target\release\bhojantra-print-agent.exe") {
             Copy-Item "target\release\bhojantra-print-agent.exe" "$stage\bhojantra-print-agent.exe"
           }
+          if (Test-Path "assets\micro-llm") {
+            Copy-Item -Recurse -Force "assets\micro-llm" "$stage\micro-llm"
+          }
           Copy-Item "THIRD_PARTY_NOTICES.md" "$stage\THIRD_PARTY_NOTICES.md"
           Copy-Item "README.md" "$stage\README.md"
-          Copy-Item -Recurse "adapters" "$stage\adapters"
-          Compress-Archive -Path "$stage\*" -DestinationPath "dist\BHOJANTRA-1.0.0-windows-x64.zip" -Force
+          Copy-Item -Recurse -Force "adapters" "$stage\adapters"
+
+          # Use Windows bsdtar for fast, long-path-safe ZIP creation over node_modules
+          Remove-Item -Force "dist\BHOJANTRA-1.0.0-windows-x64.zip" -ErrorAction SilentlyContinue
+          tar.exe -a -cf "dist\BHOJANTRA-1.0.0-windows-x64.zip" -C "dist" "BHOJANTRA-1.0.0-windows-x64"
           Copy-Item "target\release\bhojantra-windows.exe" "dist\BHOJANTRA-1.0.0-windows-x64.exe" -Force
-          Get-ChildItem dist\
+          Get-ChildItem dist\ | Format-Table Name, Length
 
       - name: Upload Windows binaries to GitHub Release
         shell: pwsh
