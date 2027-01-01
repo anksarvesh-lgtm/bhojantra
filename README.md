@@ -1,51 +1,215 @@
-# BHOJANTRA — Unified Native Hospitality Suite
+<p align="center">
+  <img src="docs/images/bhojantra-logo.png" alt="BHOJANTRA by Agrigence" width="680" />
+</p>
 
-Strictly built with **Rust** and **Java** only (zero JS/TS, Kotlin, Swift, Objective-C, Python, PHP, C#, or Dart), targeting feature and visual parity across **Android**, **Windows**, and **macOS**.
+<h3 align="center">Unified Native Hospitality &amp; Restaurant Operations Suite</h3>
+<p align="center">
+  Built in <b>Rust</b> &amp; <b>Java</b> for <b>macOS</b>, <b>Windows</b>, and <b>Android</b> — zero WebView wrappers, zero cloud lock-in, full offline-first workflows.
+</p>
 
-## Architecture
+<p align="center">
+  <a href="https://github.com/anksarvesh-lgtm/bhojantra/releases/tag/v1.0.0"><img alt="Release v1.0.0" src="https://img.shields.io/badge/release-v1.0.0-E9722E?style=for-the-badge" /></a>
+  <a href="https://github.com/anksarvesh-lgtm/bhojantra/actions/workflows/release-windows.yml"><img alt="Windows CI" src="https://img.shields.io/github/actions/workflow/status/anksarvesh-lgtm/bhojantra/release-windows.yml?label=Windows%20Build&style=for-the-badge" /></a>
+  <img alt="Targets" src="https://img.shields.io/badge/targets-macOS%20%7C%20Windows%20%7C%20Android-1F7A5C?style=for-the-badge" />
+  <img alt="Languages" src="https://img.shields.io/badge/core-Rust%20%7C%20Java%20%7C%20C%2B%2B-35608F?style=for-the-badge" />
+</p>
 
-- `crates/bhojantra-core/` — Shared pure-Rust domain models, single-source brand constants (`brand.rs`), exact `i64` paise / `i128` half-up GST & 10-step pricing (`ledger_math.rs`), RFC 9562 UUIDv7, 3-state CAS `409` order lifecycle, unified RBAC (`rbac.rs`), per-outlet 34-option `OutletCapabilities`, ISO/IEC 18004 EC-Level H QR + SHA-256 token + IP rate limiter (`qr.rs`), pure-Rust `.xlsx`/`.csv` import/export (`xlsx_io.rs`), kitchen/floor/bar/allergen-DAG/rooms/OTP engines (`ops_phase3.rs`), clean-room ERP (`erp_phase4.rs`) & HRMS (`hrms_phase4.rs`), offline sync queue + `TMP-*` reconciliation + aggregator HMAC DLQ (`sync_phase5.rs`), and revenue AI/BCG/combos/auto-86/voice-intent/IRP/DPDP engines (`revenue_phase7.rs`).
-- `crates/bhojantra-print/` — Native thermal ESC/POS (with `GS v 0` raster & `DUPLICATE` stamp), LAN TCP (`9100`) & CUPS OS spooler (`lp -o raw`) transports, pure-Rust PDF-1.4 invoice renderer (`/Times-Roman`/`/Times-Bold` default, optional runtime TTF Devanagari/`₹` shaping via `harfrust`, `0.055` diagonal watermark, `PAID`/`VOID`/`DUPLICATE` stamps), and the 7-route loopback daemon `bhojantra-print-agent` (`127.0.0.1:9199`).
-- `crates/bhojantra-messaging/` — **Desktop-only** Messaging Gateway adapter (Windows & macOS only; **completely excluded on Android**). Includes loopback-only `HttpLoopbackProvider` (`127.0.0.1:2785`), raw-body `HMAC-SHA256` verification, conversational booking FSM, base64 PDF GST bills, send-pacing/warmup ramp, alerts/nightly P&L summary, and human handoff inbox.
-- `crates/bhojantra-ui/` — Shared layered Liquid Glass Design System (`liquid_glass.rs`, `theme.rs`, `widgets.rs`, `layout.rs`), atmospheric 4-glow espresso/cream mesh (`#120404` / `#F7EFE7`), runtime OS **Times New Roman** (`Noto Serif` on Android), 3-step onboarding wizard, and unified hospitality screens.
-- `crates/bhojantra-server/` — Clean-room multi-threaded Rust HTTP/1.1 API server (`BHOJANTRA_*` env config) with dedicated secret enforcement, 7-method auth & server-side logout revocation, 17 backend module descriptors, retry outbox, signed/redacted backup manifests, Phases 3–7 routes, and 31-table MariaDB/MySQL DDL (`migrations/001_initial_bhojantra_schema.sql`).
-- `apps/macos/` — Native macOS app (`wgpu` Metal backend, `com.bhojantra.macos`, `BHOJANTRA.icns`, `Info.plist`).
-- `apps/windows/` — Native Windows app (`wgpu` DX12/Vulkan backend, `BHOJANTRA.Windows`, `bhojantra.ico`, `AppxManifest.xml`, `app.manifest`, `app.rc`).
-- `apps/android/` — Native Android Gradle project (`com.bhojantra.app`) with pure-Java `MainActivity.java` loading `libbhojantra_android.so` (`glow` GLES backend). Desktop Messaging Gateway is excluded.
+---
 
-See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for open-source dependency notices.
+## Downloads (`v1.0.0`)
 
-## Build, Test & Package
+Pre-built native apps are available on the [GitHub Releases page](https://github.com/anksarvesh-lgtm/bhojantra/releases/tag/v1.0.0):
+
+| Platform | File | Notes |
+| :--- | :--- | :--- |
+| **macOS (`arm64`)** | [`BHOJANTRA-1.0.0-arm64.dmg`](https://github.com/anksarvesh-lgtm/bhojantra/releases/download/v1.0.0/BHOJANTRA-1.0.0-arm64.dmg) | Ad-hoc signed Apple Silicon bundle with animated wallpaper & OpenWA sidecar |
+| **Windows (`x64`)** | [`BHOJANTRA-1.0.0-windows-x64.exe`](https://github.com/anksarvesh-lgtm/bhojantra/releases/download/v1.0.0/BHOJANTRA-1.0.0-windows-x64.exe) | Standalone native DX12/Vulkan desktop binary (built on GitHub Actions `windows-latest`) |
+| **Windows (`x64` Suite)** | [`BHOJANTRA-1.0.0-windows-x64.zip`](https://github.com/anksarvesh-lgtm/bhojantra/releases/download/v1.0.0/BHOJANTRA-1.0.0-windows-x64.zip) | Includes `BHOJANTRA.exe`, `bhojantra-server.exe`, `bhojantra-print-agent.exe`, `adapters/`, and notices |
+| **Android — Founder** | [`BHOJANTRA-Founder-debug.apk`](https://github.com/anksarvesh-lgtm/bhojantra/releases/download/v1.0.0/BHOJANTRA-Founder-debug.apk) | `arm64-v8a` + `x86_64`, debug-signed |
+| **Android — Staff** | [`BHOJANTRA-Staff-debug.apk`](https://github.com/anksarvesh-lgtm/bhojantra/releases/download/v1.0.0/BHOJANTRA-Staff-debug.apk) | `arm64-v8a` + `x86_64`, debug-signed |
+| **Android — Attendance** | [`BHOJANTRA-Attendance-debug.apk`](https://github.com/anksarvesh-lgtm/bhojantra/releases/download/v1.0.0/BHOJANTRA-Attendance-debug.apk) | Includes on-device `MobileFaceNet-192` TFLite face enrollment |
+| **Android — Kitchen** | [`BHOJANTRA-Kitchen-debug.apk`](https://github.com/anksarvesh-lgtm/bhojantra/releases/download/v1.0.0/BHOJANTRA-Kitchen-debug.apk) | Dedicated KDS queue APK (`arm64-v8a` + `x86_64`) |
+
+> **Security Note:** On macOS, because the DMG is ad-hoc signed rather than Apple Developer ID notarized, right-click the app and choose **Open** (or run `xattr -dr com.apple.quarantine /Applications/BHOJANTRA.app`). On Android, APKs are debug-signed for sideloading.
+
+---
+
+## Screenshots
+
+| Clean Desktop Shell & Role-Filtered Dock | Liquid Glass App Drawer (A–Z Tools) |
+| :---: | :---: |
+| ![Clean Desktop Shell](docs/screenshots/desktop-founder.png) | ![Liquid Glass App Drawer](docs/screenshots/app-drawer.png) |
+
+| Point of Sale (Split Scroll, Drafts & Online Orders) | Kitchen Display System (Courses & Watchdog) |
+| :---: | :---: |
+| ![Point of Sale](docs/screenshots/pos.png) | ![Kitchen Display System](docs/screenshots/kitchen.png) |
+
+| Menu Catalog (Role-Gated Edit & Live Availability) | Orders & Billing (Mandatory +91 & GST/PDF) |
+| :---: | :---: |
+| ![Menu Catalog](docs/screenshots/menu-qr.png) | ![Orders & Billing](docs/screenshots/bills.png) |
+
+| System Settings — Founder (All 16 Panes) | System Settings — Chef (6 Personal Panes Only) |
+| :---: | :---: |
+| ![Settings Founder](docs/screenshots/settings-founder.png) | ![Settings Chef](docs/screenshots/settings-chef.png) |
+
+---
+
+## Quick Clone & Start
+
+### macOS / Linux (`zsh` / `bash`)
 
 ```bash
-# Full workspace unit tests (58 tests: 36 core, 6 print, 3 messaging, 13 server)
-cargo test -p bhojantra-print -p bhojantra-core -p bhojantra-messaging -p bhojantra-server
-
-# Release server & local print-agent daemons
-cargo build --release -p bhojantra-server
-cargo build --release -p bhojantra-print --bin bhojantra-print-agent
-
-# macOS native app (release)
-cargo build --release -p bhojantra-macos
-
-# Windows check (full .exe / MSIX packaging requires a Windows host)
-cargo check -p bhojantra-windows
-
-# Android native libraries (arm64-v8a & x86_64)
-NDK="$HOME/Library/Android/sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/darwin-x86_64/bin"
-CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$NDK/aarch64-linux-android26-clang" \
-CC_aarch64_linux_android="$NDK/aarch64-linux-android26-clang" \
-AR_aarch64_linux_android="$NDK/llvm-ar" \
-cargo build -p bhojantra-android --target aarch64-linux-android --release
+git clone https://github.com/anksarvesh-lgtm/bhojantra.git
+cd bhojantra
+cargo test -p bhojantra-core -p bhojantra-messaging -p bhojantra-micro-llm -p bhojantra-print
+cargo run --release -p bhojantra-macos
 ```
 
-Launch flags for `bhojantra-macos`: `--theme dark|light`, `--view dashboard|pos|kds|orders|cash|tables|catalog|inventory|ops|finance|franchise|hr|comms|reports|staff|settings|auth|lock`, `--onboarding`, `--onboarding-step 0|1|2`, `--pin-modal`, `--size WxH`, `--snapshot <file.png>`.
+### Windows Command Prompt (`cmd.exe`)
 
-## Production Deployment Notes
+```cmd
+git clone https://github.com/anksarvesh-lgtm/bhojantra.git
+cd bhojantra
+cargo test -p bhojantra-core -p bhojantra-messaging -p bhojantra-micro-llm -p bhojantra-print
+cargo build --release -p bhojantra-windows -p bhojantra-server -p bhojantra-print
+target\release\bhojantra-windows.exe
+```
 
-When deploying outside offline local development, wire the documented online adapters:
-- `axum`/`sqlx` MariaDB pool executing `crates/bhojantra-server/migrations/001_initial_bhojantra_schema.sql`
-- AES-256-GCM AEAD encryption alongside HMAC-SHA256 backup manifest signing
-- RS256 JWKS verification for federated Google sign-in and SMTP/Brevo mail sender for the retry outbox
-- `rusqlite` local cache adapter behind `OfflineSyncQueue` (replaces atomic JSON journal when packaged)
-- Win32 `WritePrinter` spooler and direct USB/Bluetooth serial drivers
+### Windows PowerShell
+
+```powershell
+git clone https://github.com/anksarvesh-lgtm/bhojantra.git
+cd bhojantra
+cargo build --release -p bhojantra-windows -p bhojantra-server -p bhojantra-print
+.\target\release\bhojantra-windows.exe
+```
+
+### Clone Only the Desktop Shell Branch (`ui/desktop-shell`)
+
+```bash
+git clone --branch ui/desktop-shell https://github.com/anksarvesh-lgtm/bhojantra.git
+```
+
+> **Prerequisites for building from source:** [Rust (stable)](https://rustup.rs/) with C/C++ build tools (Xcode CLT on macOS, MSVC Build Tools on Windows). For Android APKs, also install JDK 17+, Gradle, Android SDK 36, NDK `26.1.10909125`, and Rust Android targets (`rustup target add aarch64-linux-android x86_64-linux-android`).
+
+---
+
+## Key Features
+
+- **macOS 27–Inspired Desktop Shell:** Floating Liquid Glass menu bar, resizable magnifying Dock (default `28 px`, `1.75×` zoom), searchable App Drawer, `Ctrl/Cmd + F` fullscreen toggle, auto-arrange tiling, persistent window state, and clean Desktop boot (no forced POS popup for every role).
+- **Strict 10-Role Governance & Branch Limits:**
+  - **Multi-branch (`all` + every outlet):** `Founder`, `Owner`, `Admin`, `Manager` (handles HR & attendance capture), `Accountant`
+  - **1-branch limit (locked to assigned outlet):** `Auditor`, `Biller`, `Order Taker`, `Chef`, `Employee`
+  - Disallowed apps, tools, and System Settings panes are hidden and put to sleep automatically on startup and role switch.
+- **POS, Online Orders & Kitchen Sync:**
+  - Separate independent menu & bill scrolling, single-line bill rows, persistent **Draft Bills**, and mandatory `+91`-default customer mobile validation.
+  - Sequential online order workflow (**New → Accepted → Paid → Delivered**) enforcing **payment before delivery** and auto-firing accepted orders straight into KDS `Preparing` + KOT printing.
+  - Optional GST toggle & percentage rate rules (CGST/SGST split, inclusive/exclusive, `BILL OF SUPPLY` when GST is off).
+  - Pure-Rust `.xlsx` customer memory sheet, customer order history tracking, and CWC-styled WhatsApp/HTML/PDF bills.
+- **Menu Catalog & Branch QR Ordering:** Split cleanly into pure `Menu Catalog` (role-gated add/edit + image picker + live availability) and `Branch QR Menu` (loopback QR server, PNG/SVG download, GPS Haversine geofence verification, WhatsApp in-chat ordering).
+- **Offline Micro-LLM & Voice:** Pure-Rust tiny transformer runtime (`bhojantra-micro-llm`) with Cafe Intent Engine fallback and offline `22050 Hz` PCM WAV voice callouts (`Speak` / `Announce`).
+- **Kiosk Lockdown (14 Policies):** Pure-Rust macOS C-ABI, Win32 FFI, and Android `startLockTask` implementations alongside isolated `adapters/seb-lockdown/`.
+- **WhatsApp / OpenWA Sidecar (Desktop Only):** Loopback-only (`127.0.0.1:2785` + webhook `:2790`), HMAC-SHA256 verification, clickable poll ordering, GPS location gate, rate limiting, and stdlib-only Python setup orchestrator (`adapters/openwa/`).
+- **Android Biometric Attendance:** Pure-Java `MainActivity` + `MobileFaceNet-192` TFLite XNNPACK on-device enrollment & verification (`arm64-v8a` + `x86_64`).
+
+---
+
+## Role × Branch × Tool Matrix
+
+| Role | Branch Scope | Desktop Apps | Settings Panes |
+| :--- | :--- | :--- | :--- |
+| **Founder / Owner** | Multi-branch | All apps (incl. Kiosk, Attendance, HR, Accounts, Services, WhatsApp) | All 16 panes |
+| **Admin** | Multi-branch | All core apps | All 16 panes |
+| **Manager** *(covers HR)* | Multi-branch | POS, Kitchen, Menu & QR, Bills, WhatsApp, Attendance, Services, Accounts (no Franchise), HR, Workspace, Settings | Personal + Operational (no Security, Kiosk, Backups) |
+| **Accountant** | Multi-branch | Bills, Accounts (incl. Franchise), Workspace, Settings | Personal only (6 panes) |
+| **Auditor** | **1-branch limit** | Bills, Accounts (no Franchise), Workspace, Settings | Personal only (6 panes) |
+| **Biller** | **1-branch limit** | POS, Menu & QR (locked branch), Bills, Workspace, Settings | Personal only (6 panes) |
+| **Order Taker** | **1-branch limit** | POS, Menu & QR (locked branch), Workspace, Settings | Personal only (6 panes) |
+| **Chef** | **1-branch limit** | Kitchen, Workspace, Settings | Personal only (6 panes) |
+| **Employee** | **1-branch limit** | Workspace (Staff Portal), Settings | Personal only (6 panes) |
+
+---
+
+## Repository Structure
+
+```text
+bhojantra/
+├── Cargo.toml / Cargo.lock
+├── THIRD_PARTY_NOTICES.md
+├── PROJECT_HANDOFF.md
+├── .github/workflows/release-windows.yml   # Native windows-latest CI build & release upload
+├── assets/branding/                        # Transparent BHOJANTRA logo & square emblem
+├── docs/
+│   ├── images/                             # README logo & emblem assets
+│   └── screenshots/                        # Fresh captured app screenshots
+├── crates/
+│   ├── bhojantra-core/                     # Domain models, GST/paise math, RBAC, QR, XLSX, face vault, kiosk
+│   ├── bhojantra-messaging/                # Desktop OpenWA REST client, webhook supervisor, BookingFsm, Python setup runner
+│   ├── bhojantra-micro-llm/                # Pure-Rust tiny LLM + formant WAV TTS
+│   ├── bhojantra-print/                    # ESC/POS, LAN/CUPS, PDF 1.4 generator, print agent (:9199)
+│   ├── bhojantra-server/                   # Local HTTP/1.1 API server + MariaDB/MySQL DDL
+│   └── bhojantra-ui/                       # Shared egui Liquid Glass UI & macOS-style desktop shell
+├── apps/
+│   ├── macos/                              # eframe wgpu/Metal (com.bhojantra.macos)
+│   ├── windows/                            # eframe wgpu/DX12 (BHOJANTRA.Windows)
+│   └── android/                            # NativeActivity + Java + MobileFaceNet-192 TFLite
+├── adapters/                               # Isolated third-party stacks & stdlib Python helpers (HTTP/IPC only)
+└── scripts/
+    └── package_windows_openwa.ps1          # Windows x64 OpenWA sidecar staging helper
+```
+
+---
+
+## Building Android APKs from Source
+
+```bash
+export ANDROID_HOME="$HOME/Library/Android/sdk"
+export NDK_HOME="$ANDROID_HOME/ndk/26.1.10909125"
+TOOLCHAIN="$NDK_HOME/toolchains/llvm/prebuilt/darwin-x86_64/bin"
+
+rustup target add aarch64-linux-android x86_64-linux-android
+
+CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$TOOLCHAIN/aarch64-linux-android26-clang" \
+CC_aarch64_linux_android="$TOOLCHAIN/aarch64-linux-android26-clang" \
+AR_aarch64_linux_android="$TOOLCHAIN/llvm-ar" \
+cargo build --release -p bhojantra-android --target aarch64-linux-android
+
+CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER="$TOOLCHAIN/x86_64-linux-android26-clang" \
+CC_x86_64_linux_android="$TOOLCHAIN/x86_64-linux-android26-clang" \
+AR_x86_64_linux_android="$TOOLCHAIN/llvm-ar" \
+cargo build --release -p bhojantra-android --target x86_64-linux-android
+
+mkdir -p apps/android/app/src/main/jniLibs/arm64-v8a apps/android/app/src/main/jniLibs/x86_64
+cp target/aarch64-linux-android/release/libbhojantra_android.so apps/android/app/src/main/jniLibs/arm64-v8a/
+cp target/x86_64-linux-android/release/libbhojantra_android.so apps/android/app/src/main/jniLibs/x86_64/
+
+cd apps/android
+gradle --no-daemon assembleFounderDebug assembleStaffDebug assembleAttendanceDebug assembleKitchenDebug
+```
+
+---
+
+## Environment Variables & Security
+
+No master credentials, API keys, or personal phone numbers are hardcoded in this repository. Optional overrides:
+
+| Variable | Purpose |
+| :--- | :--- |
+| `BHOJANTRA_MASTER_KEY` | Optional owner master key (constant-time check; disabled when unset) |
+| `BHOJANTRA_MASTER_LOGIN_CODE` | Optional 6-digit master login code (disabled when unset) |
+| `BHOJANTRA_DISABLE_OPENWA_AUTOSTART=1` | Launch desktop app without spawning the OpenWA sidecar |
+| `BHOJANTRA_DISABLE_SYS_NOTIFY=1` | Disable OS notification banners |
+| `BHOJANTRA_WALLPAPER=hero4k` | Start directly on the static 4K hero background |
+| `MICRO_LLM_DATA_DIR` | Directory containing optional `.bin` checkpoint & tokenizer files |
+
+---
+
+## Branding & Attribution
+
+<p align="left">
+  <img src="docs/images/bhojantra-emblem.png" alt="BHOJANTRA Emblem" width="72" align="left" />
+  <b>BHOJANTRA by Agrigence</b><br/>
+  Support: <a href="mailto:info@agrigence.in">info@agrigence.in</a><br/>
+  Open-source dependencies, adapter boundaries, and license notices are documented in <a href="THIRD_PARTY_NOTICES.md">THIRD_PARTY_NOTICES.md</a>.
+</p>
+<br clear="left"/>
