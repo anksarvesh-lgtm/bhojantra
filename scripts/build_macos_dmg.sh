@@ -20,7 +20,11 @@ DMG="$REPO_ROOT/dist/BHOJANTRA-1.1.0-arm64.dmg"
 RW_DMG="$REPO_ROOT/dist/BHOJANTRA-rw.dmg"
 STAGE="$REPO_ROOT/dist/dmg-stage"
 ENTITLEMENTS="$REPO_ROOT/apps/macos/entitlements.plist"
-DMG_BG="$REPO_ROOT/assets/branding/dmg-background.png"
+DMG_BG="$REPO_ROOT/assets/branding/dmg-background.tiff"
+if [ ! -f "$DMG_BG" ]; then
+  DMG_BG="$REPO_ROOT/assets/branding/dmg-background.png"
+fi
+DMG_BG_NAME="$(basename "$DMG_BG")"
 VOL_NAME="BHOJANTRA 1.1.0"
 
 rm -rf "$APP" "$STAGE" "$DMG" "$RW_DMG"
@@ -64,7 +68,7 @@ mkdir -p "$STAGE/.background"
 ditto "$APP" "$STAGE/BHOJANTRA.app"
 ln -s /Applications "$STAGE/Applications"
 if [ -f "$DMG_BG" ]; then
-  cp "$DMG_BG" "$STAGE/.background/dmg-background.png"
+  cp "$DMG_BG" "$STAGE/.background/$DMG_BG_NAME"
 fi
 
 hdiutil create -volname "$VOL_NAME" -srcfolder "$STAGE" -ov -format UDRW -fs HFS+ "$RW_DMG"
@@ -78,17 +82,20 @@ tell application "Finder"
     set current view of container window to icon view
     set toolbar visible of container window to false
     set statusbar visible of container window to false
-    set the bounds of container window to {200, 120, 1000, 620}
+    set pathbar visible of container window to false
+    set sidebar width of container window to 0
+    set the bounds of container window to {200, 120, 1000, 688}
     set viewOptions to the icon view options of container window
     set arrangement of viewOptions to not arranged
     set icon size of viewOptions to 128
-    set background picture of viewOptions to file ".background:dmg-background.png"
-    set position of item "BHOJANTRA.app" of container window to {210, 265}
-    set position of item "Applications" of container window to {590, 265}
+    set text size of viewOptions to 13
+    set background picture of viewOptions to file ".background:$DMG_BG_NAME"
+    set position of item "BHOJANTRA.app" of container window to {210, 240}
+    set position of item "Applications" of container window to {590, 240}
     close
     open
     update without registering applications
-    delay 1
+    delay 2
   end tell
 end tell
 APPLESCRIPT
