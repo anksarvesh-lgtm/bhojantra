@@ -72,7 +72,7 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 ;   %APPDATA%\campus-wali-coffee (app_state.json, backups, customers_memory.xlsx,
 ;   desktop_shell.json, kiosk_backup.json, OpenWA DB/sessions/secrets stay intact).
 [Files]
-Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#SourceDir}\*"; DestDir: "{app}"; Excludes: "INSTALL_BHOJANTRA.cmd,INSTALL_README.txt,branding\*"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{group}\BHOJANTRA"; Filename: "{app}\BHOJANTRA.exe"; WorkingDir: "{app}"; Comment: "Campus wali coffee — BHOJANTRA Hospitality Suite"

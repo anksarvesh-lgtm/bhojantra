@@ -119,6 +119,25 @@ jobs:
           Copy-Item "README.md" "$stage\README.md"
           Copy-Item -Recurse -Force "adapters" "$stage\adapters"
 
+          # Bundle one-click branded CMD installer + graphical splash logo inside the portable ZIP
+          Copy-Item -Force "scripts\INSTALL_BHOJANTRA.cmd" "$stage\INSTALL_BHOJANTRA.cmd"
+          Copy-Item -Force "scripts\INSTALL_README.txt" "$stage\INSTALL_README.txt"
+          New-Item -ItemType Directory -Force -Path "$stage\branding" | Out-Null
+          Copy-Item -Force "assets\branding\bhojantra-logo.png" "$stage\branding\bhojantra-logo.png"
+          Copy-Item -Force "assets\branding\bhojantra-emblem.png" "$stage\branding\bhojantra-emblem.png"
+          Copy-Item -Force "scripts\print_banner.ps1" "$stage\branding\print_banner.ps1"
+          Copy-Item -Force "scripts\show_splash.ps1" "$stage\branding\show_splash.ps1"
+          Copy-Item -Force "scripts\create_shortcuts.ps1" "$stage\branding\create_shortcuts.ps1"
+
+          # Validate PowerShell helper scripts parse cleanly (zero syntax errors)
+          foreach ($ps1 in @("print_banner.ps1", "show_splash.ps1", "create_shortcuts.ps1")) {
+            $parseErrors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path "$stage\branding\$ps1").Path, [ref]$null, [ref]$parseErrors) | Out-Null
+            if ($parseErrors -and $parseErrors.Count -gt 0) {
+              throw "PowerShell syntax error in $ps1 : $($parseErrors[0].Message)"
+            }
+          }
+
           # Use Windows bsdtar for fast, long-path-safe ZIP creation over node_modules
           Remove-Item -Force "dist\BHOJANTRA-1.1.0-windows-x64.zip" -ErrorAction SilentlyContinue
           tar.exe -a -cf "dist\BHOJANTRA-1.1.0-windows-x64.zip" -C "dist" "BHOJANTRA-1.1.0-windows-x64"

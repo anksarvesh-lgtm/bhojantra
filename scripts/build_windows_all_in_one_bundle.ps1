@@ -29,10 +29,16 @@ if (Test-Path $Stage) { Remove-Item -Recurse -Force $Stage }
 if (Test-Path $ZipOut) { Remove-Item -Force $ZipOut }
 New-Item -ItemType Directory -Force -Path "$Stage\portable", "$Stage\source" | Out-Null
 
-# 1) Copy INSTALL_ALL.cmd, BUILD_AND_RUN_SOURCE.cmd, README_BUNDLE.txt
+# 1) Copy INSTALL_ALL.cmd, BUILD_AND_RUN_SOURCE.cmd, README_BUNDLE.txt & branding assets
 Copy-Item -Force (Join-Path $RepoRoot "scripts\INSTALL_ALL.cmd") "$Stage\INSTALL_ALL.cmd"
 Copy-Item -Force (Join-Path $RepoRoot "scripts\BUILD_AND_RUN_SOURCE.cmd") "$Stage\BUILD_AND_RUN_SOURCE.cmd"
 Copy-Item -Force (Join-Path $RepoRoot "scripts\README_BUNDLE.txt") "$Stage\README_BUNDLE.txt"
+New-Item -ItemType Directory -Force -Path "$Stage\branding" | Out-Null
+Copy-Item -Force (Join-Path $RepoRoot "assets\branding\bhojantra-logo.png") "$Stage\branding\bhojantra-logo.png"
+Copy-Item -Force (Join-Path $RepoRoot "assets\branding\bhojantra-emblem.png") "$Stage\branding\bhojantra-emblem.png"
+Copy-Item -Force (Join-Path $RepoRoot "scripts\print_banner.ps1") "$Stage\branding\print_banner.ps1"
+Copy-Item -Force (Join-Path $RepoRoot "scripts\show_splash.ps1") "$Stage\branding\show_splash.ps1"
+Copy-Item -Force (Join-Path $RepoRoot "scripts\create_shortcuts.ps1") "$Stage\branding\create_shortcuts.ps1"
 
 # 2) Copy single-file Windows installer if built
 if (Test-Path $SetupExe) {

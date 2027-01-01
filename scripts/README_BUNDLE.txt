@@ -24,6 +24,7 @@ Optional flags in Command Prompt (cmd.exe):
   INSTALL_ALL.cmd /dev             Also install Git, VS 2022 Build Tools,
                                    Rustup, Node.js LTS, Python 3.12, Inno Setup
   INSTALL_ALL.cmd /no-launch       Skip auto-launch at the end
+  INSTALL_ALL.cmd /no-splash       Hide the graphical logo splash window
 
 Developer rebuild:
   After running  INSTALL_ALL.cmd /dev  and reopening cmd.exe, run:
