@@ -96,7 +96,7 @@ impl QrRateLimiter {
     }
 }
 
-// ── ISO/IEC 18004 QR Code Encoder (EC Level H, Versions 1..=10, Byte Mode) ───
+// ── ISO/IEC 18004 QR Code Encoder (EC Level H, Versions 1..=13, Byte Mode) ───
 
 #[derive(Debug, Clone, Copy)]
 struct VersionSpecH {
@@ -111,17 +111,20 @@ struct VersionSpecH {
 }
 
 /// ISO/IEC 18004 Table 9 & Table E.1 (EC Level H = 30% error recovery).
-const VERSIONS_H: [VersionSpecH; 10] = [
-    VersionSpecH { version: 1,  total_data_cw: 9,   ec_cw_per_block: 17, g1_blocks: 1, g1_data_cw: 9,  g2_blocks: 0, g2_data_cw: 0,  align_centers: &[] },
-    VersionSpecH { version: 2,  total_data_cw: 16,  ec_cw_per_block: 28, g1_blocks: 1, g1_data_cw: 16, g2_blocks: 0, g2_data_cw: 0,  align_centers: &[6, 18] },
-    VersionSpecH { version: 3,  total_data_cw: 26,  ec_cw_per_block: 22, g1_blocks: 2, g1_data_cw: 13, g2_blocks: 0, g2_data_cw: 0,  align_centers: &[6, 22] },
-    VersionSpecH { version: 4,  total_data_cw: 36,  ec_cw_per_block: 16, g1_blocks: 4, g1_data_cw: 9,  g2_blocks: 0, g2_data_cw: 0,  align_centers: &[6, 26] },
-    VersionSpecH { version: 5,  total_data_cw: 46,  ec_cw_per_block: 22, g1_blocks: 2, g1_data_cw: 11, g2_blocks: 2, g2_data_cw: 12, align_centers: &[6, 30] },
-    VersionSpecH { version: 6,  total_data_cw: 60,  ec_cw_per_block: 28, g1_blocks: 4, g1_data_cw: 15, g2_blocks: 0, g2_data_cw: 0,  align_centers: &[6, 34] },
-    VersionSpecH { version: 7,  total_data_cw: 66,  ec_cw_per_block: 26, g1_blocks: 4, g1_data_cw: 13, g2_blocks: 1, g2_data_cw: 14, align_centers: &[6, 22, 38] },
-    VersionSpecH { version: 8,  total_data_cw: 86,  ec_cw_per_block: 26, g1_blocks: 4, g1_data_cw: 14, g2_blocks: 2, g2_data_cw: 15, align_centers: &[6, 24, 42] },
-    VersionSpecH { version: 9,  total_data_cw: 100, ec_cw_per_block: 24, g1_blocks: 4, g1_data_cw: 12, g2_blocks: 4, g2_data_cw: 13, align_centers: &[6, 26, 46] },
-    VersionSpecH { version: 10, total_data_cw: 122, ec_cw_per_block: 28, g1_blocks: 6, g1_data_cw: 15, g2_blocks: 2, g2_data_cw: 16, align_centers: &[6, 28, 50] },
+const VERSIONS_H: [VersionSpecH; 13] = [
+    VersionSpecH { version: 1,  total_data_cw: 9,   ec_cw_per_block: 17, g1_blocks: 1,  g1_data_cw: 9,  g2_blocks: 0, g2_data_cw: 0,  align_centers: &[] },
+    VersionSpecH { version: 2,  total_data_cw: 16,  ec_cw_per_block: 28, g1_blocks: 1,  g1_data_cw: 16, g2_blocks: 0, g2_data_cw: 0,  align_centers: &[6, 18] },
+    VersionSpecH { version: 3,  total_data_cw: 26,  ec_cw_per_block: 22, g1_blocks: 2,  g1_data_cw: 13, g2_blocks: 0, g2_data_cw: 0,  align_centers: &[6, 22] },
+    VersionSpecH { version: 4,  total_data_cw: 36,  ec_cw_per_block: 16, g1_blocks: 4,  g1_data_cw: 9,  g2_blocks: 0, g2_data_cw: 0,  align_centers: &[6, 26] },
+    VersionSpecH { version: 5,  total_data_cw: 46,  ec_cw_per_block: 22, g1_blocks: 2,  g1_data_cw: 11, g2_blocks: 2, g2_data_cw: 12, align_centers: &[6, 30] },
+    VersionSpecH { version: 6,  total_data_cw: 60,  ec_cw_per_block: 28, g1_blocks: 4,  g1_data_cw: 15, g2_blocks: 0, g2_data_cw: 0,  align_centers: &[6, 34] },
+    VersionSpecH { version: 7,  total_data_cw: 66,  ec_cw_per_block: 26, g1_blocks: 4,  g1_data_cw: 13, g2_blocks: 1, g2_data_cw: 14, align_centers: &[6, 22, 38] },
+    VersionSpecH { version: 8,  total_data_cw: 86,  ec_cw_per_block: 26, g1_blocks: 4,  g1_data_cw: 14, g2_blocks: 2, g2_data_cw: 15, align_centers: &[6, 24, 42] },
+    VersionSpecH { version: 9,  total_data_cw: 100, ec_cw_per_block: 24, g1_blocks: 4,  g1_data_cw: 12, g2_blocks: 4, g2_data_cw: 13, align_centers: &[6, 26, 46] },
+    VersionSpecH { version: 10, total_data_cw: 122, ec_cw_per_block: 28, g1_blocks: 6,  g1_data_cw: 15, g2_blocks: 2, g2_data_cw: 16, align_centers: &[6, 28, 50] },
+    VersionSpecH { version: 11, total_data_cw: 140, ec_cw_per_block: 24, g1_blocks: 3,  g1_data_cw: 12, g2_blocks: 8, g2_data_cw: 13, align_centers: &[6, 30, 54] },
+    VersionSpecH { version: 12, total_data_cw: 158, ec_cw_per_block: 28, g1_blocks: 7,  g1_data_cw: 14, g2_blocks: 4, g2_data_cw: 15, align_centers: &[6, 32, 58] },
+    VersionSpecH { version: 13, total_data_cw: 180, ec_cw_per_block: 22, g1_blocks: 12, g1_data_cw: 11, g2_blocks: 4, g2_data_cw: 12, align_centers: &[6, 34, 62] },
 ];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -223,7 +226,7 @@ fn build_codewords_h(payload: &[u8]) -> Result<(VersionSpecH, Vec<u8>), &'static
             let count_bits = if s.version <= 9 { 8 } else { 16 };
             4 + count_bits + payload.len() * 8 <= s.total_data_cw * 8
         })
-        .ok_or("QR payload exceeds Version 10-H capacity (119 bytes)")?;
+        .ok_or("QR payload exceeds Version 13-H capacity (177 bytes)")?;
 
     let count_bits = if spec.version <= 9 { 8 } else { 16 };
     let mut bits = Vec::with_capacity(spec.total_data_cw * 8);
@@ -607,7 +610,8 @@ mod tests {
         assert!(qr7.version >= 7);
 
         // Verify overflow rejected
-        assert!(encode_qr_h(&vec![b'x'; 120]).is_err());
+        assert!(encode_qr_h(&vec![b'x'; 120]).is_ok());
+        assert!(encode_qr_h(&vec![b'x'; 178]).is_err());
     }
 
     #[test]

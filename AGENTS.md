@@ -9,9 +9,9 @@ These rules apply to all code, architecture decisions, modifications, and builds
 - Isolated open-source adapters/services may live only under `adapters/` over documented HTTP/REST or IPC boundaries with original license files and attribution preserved intact.
 
 ## 2. Three Exact Native App Targets
-1. **Android** (`com.bhojantra.app`)
-2. **Windows** (`BHOJANTRA.Windows`)
-3. **macOS** (`com.bhojantra.macos`)
+1. **Android** (`restr.agrigence.in`)
+2. **Windows** (`restr.agrigence.in`)
+3. **macOS** (`restr.agrigence.in`)
 
 Maintain feature and behavior parity across all three native targets (desktop OpenWA Messaging Gateway excluded on Android by design).
 

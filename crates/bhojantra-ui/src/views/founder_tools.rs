@@ -592,7 +592,7 @@ fn render_control_center(ui: &mut Ui, state: &mut AppState, p: &Palette) {
             }
             if btn_secondary(ui, "Setup & Select Tools", p, 32.0).clicked() {
                 state.open_onboarding_wizard();
-                state.onboarding_step = 1;
+                state.onboarding_step = 2;
             }
             if btn_danger(ui, "Force Logout All Devices", p, 32.0).clicked() {
                 state.push_toast(ToastKind::Warning, "Queued POST /v1/founder/control-center/force-logout-all");

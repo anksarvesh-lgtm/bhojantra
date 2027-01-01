@@ -16,10 +16,16 @@ struct MacHostApp {
     wait_frames: u8,
     requested: bool,
     done_flag: Arc<Mutex<bool>>,
+    last_autosave: std::time::Instant,
 }
 
 impl Drop for MacHostApp {
     fn drop(&mut self) {
+        if self.snapshot_path.is_none()
+            && std::env::var("BHOJANTRA_DISABLE_STATE_PERSIST").as_deref() != Ok("1")
+        {
+            let _ = self.inner.state.save_persisted_state();
+        }
         bhojantra_ui::openwa_bridge::stop_openwa_sync();
         if self.inner.state.kiosk_cfg.active && self.inner.state.kiosk_cfg.auto_restore_on_exit {
             let _ = kiosk_macos::restore(&self.inner.state.kiosk_cfg);
@@ -38,6 +44,13 @@ impl eframe::App for MacHostApp {
         }
         let t0 = std::time::Instant::now();
         self.inner.draw_frame(ui);
+        if self.snapshot_path.is_none()
+            && std::env::var("BHOJANTRA_DISABLE_STATE_PERSIST").as_deref() != Ok("1")
+            && self.last_autosave.elapsed() >= std::time::Duration::from_secs(20)
+        {
+            let _ = self.inner.state.save_persisted_state();
+            self.last_autosave = std::time::Instant::now();
+        }
         if std::env::var("BHOJANTRA_BENCH_SHELL").as_deref() == Ok("1") && self.wait_frames <= 10 {
             eprintln!("FRAME {} DRAW_MS={:.3}", self.wait_frames, t0.elapsed().as_secs_f64() * 1000.0);
         }
@@ -73,6 +86,10 @@ impl eframe::App for MacHostApp {
 
 fn parse_launch() -> (AppState, Option<PathBuf>, [f32; 2]) {
     let mut state = AppState::new();
+    let is_snapshot = std::env::args().any(|a| a == "--snapshot");
+    if !is_snapshot && std::env::var("BHOJANTRA_DISABLE_STATE_PERSIST").as_deref() != Ok("1") {
+        let _ = state.load_persisted_state();
+    }
     if let Ok(env_p) = std::env::var("BHOJANTRA_APP_PROFILE") {
         if let Some(prof) = bhojantra_core::app_suite::AppProfile::from_slug(&env_p) {
             state.apply_app_profile(prof);
@@ -280,6 +297,7 @@ fn main() -> eframe::Result<()> {
                 wait_frames: 0,
                 requested: false,
                 done_flag: Arc::new(Mutex::new(false)),
+                last_autosave: std::time::Instant::now(),
             }))
         }),
     )

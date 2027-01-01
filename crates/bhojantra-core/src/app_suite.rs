@@ -73,11 +73,11 @@ impl AppProfile {
 
     pub fn android_app_id(self) -> &'static str {
         match self {
-            Self::FounderAdminMobile => "com.bhojantra.founder",
-            Self::StaffDashboardMobile => "com.bhojantra.staff",
-            Self::AttendanceMobile => "com.bhojantra.attendance",
-            Self::KitchenApp => "com.bhojantra.kitchen",
-            _ => "com.bhojantra.app",
+            Self::FounderAdminMobile => "restr.agrigence.in.founder",
+            Self::StaffDashboardMobile => "restr.agrigence.in.staff",
+            Self::AttendanceMobile => "restr.agrigence.in.attendance",
+            Self::KitchenApp => "restr.agrigence.in.kitchen",
+            _ => "restr.agrigence.in",
         }
     }
 

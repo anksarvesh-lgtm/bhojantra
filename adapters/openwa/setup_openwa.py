@@ -65,6 +65,56 @@ def first_line(text: str) -> str:
     return ""
 
 
+def _candidate_node_dirs() -> List[Path]:
+    dirs: List[Path] = []
+    env_dir = os.environ.get("BHOJANTRA_BUNDLED_NODE_DIR", "").strip()
+    if env_dir:
+        dirs.append(Path(env_dir))
+    if sys.platform == "darwin":
+        dirs.extend([Path("/opt/homebrew/bin"), Path("/usr/local/bin")])
+    elif sys.platform == "win32":
+        dirs.append(Path(r"C:\Program Files\nodejs"))
+        local_app = os.environ.get("LOCALAPPDATA", "").strip()
+        if local_app:
+            dirs.append(Path(local_app) / "Programs" / "nodejs")
+    return dirs
+
+
+def _is_in_dir(path_str: str, dir_env_var: str) -> bool:
+    d = os.environ.get(dir_env_var, "").strip()
+    if not d or not path_str:
+        return False
+    try:
+        return Path(path_str).resolve().parent == Path(d).resolve()
+    except OSError:
+        return False
+
+
+def check_tool_with_dirs(binary: str, version_args: List[str], extra_dirs: List[Path]) -> Tuple[bool, str, str]:
+    exts = (".cmd", ".exe", "") if sys.platform == "win32" else ("",)
+    for d in extra_dirs:
+        if not d.is_dir():
+            continue
+        for ext in exts:
+            cand = d / (binary + ext)
+            if cand.is_file():
+                rc, out = run_capture([str(cand), *version_args], timeout=8)
+                ver = first_line(out) if rc == 0 else ""
+                return True, str(cand), ver
+    return check_tool(binary, version_args)
+
+
+def _detect_bundle_ready() -> bool:
+    bdir = os.environ.get("BHOJANTRA_OPENWA_BUNDLE_DIR", "").strip()
+    if not bdir:
+        return False
+    root = Path(bdir)
+    entry = root / "openwa" / "dist" / "main.js"
+    dash = root / "openwa" / "dashboard" / "dist" / "index.html"
+    node_bin = root / "node" / ("node.exe" if sys.platform == "win32" else "bin/node")
+    return entry.is_file() and dash.is_file() and node_bin.is_file()
+
+
 def check_tool(binary: str, version_args: List[str]) -> Tuple[bool, str, str]:
     path = shutil.which(binary)
     if not path:
@@ -132,10 +182,14 @@ def probe_environment() -> Dict[str, object]:
             rc_w, _ = run_capture([wsl_path, "--status"], timeout=8)
             wsl_ready = rc_w == 0
 
-    node_found, node_path, node_ver = check_tool("node", ["--version"])
-    npm_found, npm_path, npm_ver = check_tool("npm", ["--version"])
+    node_dirs = _candidate_node_dirs()
+    node_found, node_path, node_ver = check_tool_with_dirs("node", ["--version"], node_dirs)
+    npm_found, npm_path, npm_ver = check_tool_with_dirs("npm", ["--version"], node_dirs)
     git_found, git_path, git_ver = check_tool("git", ["--version"])
-    node_ok = bool(node_found and npm_found and node_meets_openwa(node_ver))
+    bundle_ready = _detect_bundle_ready()
+    bundled_node_used = _is_in_dir(node_path, "BHOJANTRA_BUNDLED_NODE_DIR")
+    bundled_python_used = _is_in_dir(sys.executable, "BHOJANTRA_BUNDLED_PYTHON_DIR")
+    node_ok = bool(node_found and node_meets_openwa(node_ver) and (npm_found or bundle_ready))
 
     openwa_dockerfile = OPENWA_REPO_DIR / "Dockerfile"
     openwa_pkg = OPENWA_REPO_DIR / "package.json"
@@ -163,6 +217,9 @@ def probe_environment() -> Dict[str, object]:
         "wsl": {"found": wsl_found, "ready": wsl_ready},
         "node": {"found": node_found, "path": node_path, "version": node_ver},
         "node_meets_openwa": node_ok,
+        "bundled_node_used": bundled_node_used,
+        "bundled_python_used": bundled_python_used,
+        "bundle_ready": bundle_ready,
         "npm": {"found": npm_found, "path": npm_path, "version": npm_ver},
         "git": {"found": git_found, "path": git_path, "version": git_ver},
         "openwa_healthy": healthy,
@@ -197,11 +254,12 @@ def build_plan(probe: Dict[str, object], mode: str = "node") -> Dict[str, object
 
     py = probe["python"]
     assert isinstance(py, dict)
+    py_tag = " (bundled)" if probe.get("bundled_python_used") else ""
     if py["found"]:
         steps.append(
             make_step(
                 "check_python",
-                f"Python ready ({py['version']})",
+                f"Python ready ({py['version']}{py_tag})",
                 [sys.executable, "--version"],
                 status="skip_ready",
             )
@@ -235,13 +293,15 @@ def build_plan(probe: Dict[str, object], mode: str = "node") -> Dict[str, object
         brew = probe["brew"]
         winget = probe["winget"]
         node_ok = bool(probe.get("node_meets_openwa"))
+        node_tag = " · bundled" if probe.get("bundled_node_used") else ""
+        bundle_ready = bool(probe.get("bundle_ready"))
         assert isinstance(node, dict) and isinstance(npm, dict) and isinstance(brew, dict) and isinstance(winget, dict)
         if node_ok:
             steps.append(
                 make_step(
                     "check_node",
-                    f"Node.js ready ({node['version']}, meets OpenWA >=22.19)",
-                    ["node", "--version"],
+                    f"Node.js ready ({node['version']}{node_tag}, meets OpenWA >=22.19)",
+                    [str(node.get("path") or "node"), "--version"],
                     status="skip_ready",
                 )
             )
@@ -322,6 +382,17 @@ def build_plan(probe: Dict[str, object], mode: str = "node") -> Dict[str, object
                     manual_only=True,
                 )
             )
+        if bundle_ready:
+            steps.append(
+                make_step(
+                    "bundled_openwa_ready",
+                    "Built-in OpenWA sidecar ready (auto-started on 127.0.0.1:2785)",
+                    ["internal:bundled_openwa"],
+                    status="skip_ready",
+                    note="Uses bundled Node.js + Python + OpenWA with auto-generated secrets — no manual setup required.",
+                )
+            )
+            return {"mode": mode, "os": os_name, "steps": steps}
         steps.append(
             make_step(
                 "prepare_env",
@@ -331,6 +402,7 @@ def build_plan(probe: Dict[str, object], mode: str = "node") -> Dict[str, object
                 note="Secrets are written locally (0600 on macOS) and never printed.",
             )
         )
+        npm_bin = str(npm.get("path") or "npm")
         if not probe["openwa_repo_found"]:
             steps.append(
                 make_step(
@@ -344,7 +416,7 @@ def build_plan(probe: Dict[str, object], mode: str = "node") -> Dict[str, object
             make_step(
                 "npm_ci",
                 "Install OpenWA dependencies (local Node mode)",
-                ["npm", "--prefix", str(OPENWA_REPO_DIR), "ci"],
+                [npm_bin, "--prefix", str(OPENWA_REPO_DIR), "ci"],
                 note="Runs inside ../../../OpenWA without Docker.",
             )
         )
@@ -352,7 +424,7 @@ def build_plan(probe: Dict[str, object], mode: str = "node") -> Dict[str, object
             make_step(
                 "start_openwa_node",
                 "Start OpenWA API server on 127.0.0.1:2785",
-                ["npm", "--prefix", str(OPENWA_REPO_DIR), "run", "start"],
+                [npm_bin, "--prefix", str(OPENWA_REPO_DIR), "run", "start"],
                 manual_only=True,
                 note="Long-running server — or use the bundled OpenWA sidecar launched automatically by BHOJANTRA.",
             )

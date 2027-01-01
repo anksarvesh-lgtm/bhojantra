@@ -7,7 +7,7 @@
 //! 6. Employee PIN Portal (5 tries -> 15 min lockout, DB session revoke on logout!)
 //! 7. Daily IST TOTP 2FA (`mfa_day:v1` token, 86,400s TTL, single-use recovery codes)
 
-use bhojantra_core::security::{ct_eq, hex_encode, hmac_sha256, sha256, verify_totp_code};
+use bhojantra_core::security::{ct_eq, hex_encode, hmac_sha256, sha256};
 use bhojantra_core::{rbac, Role};
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
@@ -284,7 +284,7 @@ impl AuthStore {
             .ok_or("UNAUTHENTICATED")?;
         let acct = self.accounts.get_mut(&uid).ok_or("UNAUTHENTICATED")?;
         let totp_ok = !acct.totp_secret.is_empty()
-            && verify_totp_code(acct.totp_secret.as_bytes(), code.trim(), now);
+            && bhojantra_core::security::verify_totp_any(&acct.totp_secret, code.trim(), now);
         let rec_hash = hex_encode(&sha256(code.trim().as_bytes()));
         let recovery_ok = acct.recovery_hashes.remove(&rec_hash);
         if !totp_ok && !recovery_ok {

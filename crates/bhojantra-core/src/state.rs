@@ -13,7 +13,7 @@ use crate::ops_models::*;
 use crate::sample;
 use crate::security::{
     compute_gst_paise, is_outlet_open_ist, issue_attendance_qr, ist_clock_now,
-    verify_attendance_qr, verify_geofence, verify_totp_code, GstBreakupPaise,
+    verify_attendance_qr, verify_geofence, GstBreakupPaise,
 };
 use chrono::Utc;
 use bhojantra_print::queue::{PrintJobKind, PrintQueue};
@@ -1639,7 +1639,7 @@ impl AppState {
             let now = Utc::now().timestamp().max(0) as u64;
             let master_ok = crate::security::is_master_login_code(&self.totp_code);
             let ok = master_ok
-                || verify_totp_code(self.settings.totp_secret.as_bytes(), &self.totp_code, now)
+                || crate::security::verify_totp_any(&self.settings.totp_secret, &self.totp_code, now)
                 || (self.settings.demo_mode && self.totp_code.trim().len() == 6 && self.totp_code.bytes().all(|b| b.is_ascii_digit()));
             if !ok {
                 self.lock_error = Some("Invalid 6-digit TOTP authenticator code.".into());
@@ -3455,13 +3455,73 @@ impl AppState {
         false
     }
 
+    pub fn ensure_totp_secret(&mut self) {
+        let valid_b32 = crate::security::base32_decode(&self.settings.totp_secret)
+            .map(|b| b.len() >= 10)
+            .unwrap_or(false);
+        if !valid_b32 {
+            self.settings.totp_secret = crate::security::generate_totp_base32_secret();
+            self.settings.totp_verified = false;
+        }
+    }
+
+    pub fn rotate_totp_secret(&mut self) {
+        self.settings.totp_secret = crate::security::generate_totp_base32_secret();
+        self.settings.totp_verified = false;
+        self.log_event("TOTP_QR_ROTATED", &self.user_name.clone(), "Generated new Base32 2FA QR secret");
+        self.push_toast(ToastKind::Info, "New 2FA QR secret generated — scan and verify 6-digit code");
+    }
+
+    pub fn totp_otpauth_uri(&mut self) -> String {
+        self.ensure_totp_secret();
+        let acct = if !self.login_email.trim().is_empty() {
+            self.login_email.trim()
+        } else {
+            self.user_name.trim()
+        };
+        crate::security::build_otpauth_uri(crate::brand::APP_NAME, acct, &self.settings.totp_secret)
+    }
+
+    pub fn verify_and_activate_totp(&mut self, code: &str) -> Result<(), String> {
+        self.ensure_totp_secret();
+        let trimmed = code.trim();
+        if trimmed.len() != 6 || !trimmed.bytes().all(|b| b.is_ascii_digit()) {
+            return Err("Enter the 6-digit code from your authenticator app.".to_owned());
+        }
+        let now = Utc::now().timestamp().max(0) as u64;
+        if !crate::security::verify_totp_any(&self.settings.totp_secret, trimmed, now) {
+            return Err("Code did not match. Scan the latest QR and check your phone clock.".to_owned());
+        }
+        self.settings.totp_enabled = true;
+        self.settings.totp_verified = true;
+        self.settings.capabilities.totp_2fa_enabled = true;
+        self.log_event("TOTP_2FA_VERIFIED", &self.user_name.clone(), self.active_role.label());
+        self.push_toast(ToastKind::Success, "2FA verified and activated for this account");
+        Ok(())
+    }
+
+    pub fn onboarding_requires_2fa_setup(&self) -> bool {
+        self.active_role.requires_2fa()
+            && self.settings.capabilities.totp_2fa_enabled
+            && !self.settings.totp_verified
+    }
+
     pub fn open_onboarding_wizard(&mut self) {
+        self.ensure_totp_secret();
         self.onboarding_step = 0;
         self.setup_tools_tab = 0;
         self.show_onboarding_wizard = true;
     }
 
     pub fn complete_onboarding_wizard(&mut self) {
+        if self.onboarding_requires_2fa_setup() {
+            self.onboarding_step = 1;
+            self.push_toast(
+                ToastKind::Warning,
+                "Complete 2FA QR setup first (not required for Waiter or Kitchen).",
+            );
+            return;
+        }
         self.sync_capabilities_state();
         if !self.is_nav_visible(self.active_section) {
             self.active_section = NavSection::Dashboard;

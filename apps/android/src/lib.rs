@@ -352,11 +352,39 @@ fn android_main(app: winit::platform::android::activity::AndroidApp) {
             state.apply_app_profile(prof);
         }
     }
+    let mut state_path: Option<std::path::PathBuf> = None;
     if let Ok(dir) = std::env::var("BHOJANTRA_FILES_DIR") {
         let trimmed = dir.trim();
         if !trimmed.is_empty() {
-            let vault_path = std::path::PathBuf::from(trimmed).join("bhojantra_face_vault.json");
+            let base = std::path::PathBuf::from(trimmed);
+            let vault_path = base.join("bhojantra_face_vault.json");
             state.load_face_vault_from(vault_path);
+            let sp = base.join(bhojantra_core::persistence::STATE_FILENAME);
+            let _ = state.load_persisted_state_from(&sp);
+            state_path = Some(sp);
+        }
+    }
+    struct AndroidHostApp {
+        inner: bhojantra_ui::BhojantraApp,
+        state_path: Option<std::path::PathBuf>,
+        last_autosave: std::time::Instant,
+    }
+    impl Drop for AndroidHostApp {
+        fn drop(&mut self) {
+            if let Some(ref sp) = self.state_path {
+                let _ = self.inner.state.save_persisted_state_to(sp);
+            }
+        }
+    }
+    impl eframe::App for AndroidHostApp {
+        fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+            self.inner.draw_frame(ui);
+            if self.last_autosave.elapsed() >= std::time::Duration::from_secs(20) {
+                if let Some(ref sp) = self.state_path {
+                    let _ = self.inner.state.save_persisted_state_to(sp);
+                }
+                self.last_autosave = std::time::Instant::now();
+            }
         }
     }
     let options = eframe::NativeOptions {
@@ -367,7 +395,13 @@ fn android_main(app: winit::platform::android::activity::AndroidApp) {
     if let Err(err) = eframe::run_native(
         bhojantra_core::brand::APP_NAME,
         options,
-        Box::new(|_cc| Ok(Box::new(bhojantra_ui::BhojantraApp::new(state)))),
+        Box::new(move |_cc| {
+            Ok(Box::new(AndroidHostApp {
+                inner: bhojantra_ui::BhojantraApp::new(state),
+                state_path,
+                last_autosave: std::time::Instant::now(),
+            }))
+        }),
     ) {
         eprintln!("bhojantra-android run_native failed: {err}");
     }

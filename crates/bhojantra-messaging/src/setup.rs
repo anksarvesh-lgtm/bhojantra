@@ -86,6 +86,12 @@ pub struct EnvironmentProbe {
     pub node: ToolStatus,
     #[serde(default)]
     pub node_meets_openwa: bool,
+    #[serde(default)]
+    pub bundled_node_used: bool,
+    #[serde(default)]
+    pub bundled_python_used: bool,
+    #[serde(default)]
+    pub bundle_ready: bool,
     pub npm: ToolStatus,
     pub git: ToolStatus,
     pub openwa_healthy: bool,
@@ -251,6 +257,7 @@ impl OpenWaSetupRunner {
                 .current_dir(&adapter_dir)
                 .stdout(Stdio::piped())
                 .stderr(Stdio::piped());
+            configure_command_runtimes(&mut cmd);
             #[cfg(windows)]
             {
                 use std::os::windows::process::CommandExt;
@@ -385,25 +392,135 @@ pub fn find_openwa_adapter_dir() -> Option<PathBuf> {
     None
 }
 
-/// Detects an installed Python 3 binary (`python3`, `python`, or Windows `py -3`).
-pub fn detect_python_binary() -> Option<String> {
-    let candidates: &[&str] = if cfg!(target_os = "windows") {
-        &["python", "py"]
-    } else {
-        &["python3", "python"]
+/// Instant, zero-subprocess snapshot of bundled OpenWA, Node.js, Python, and adapter discovery.
+#[derive(Debug, Clone, Default)]
+pub struct BundledRuntimeStatus {
+    pub bundle_found: bool,
+    pub node_found: bool,
+    pub python_found: bool,
+    pub adapter_found: bool,
+    pub node_dir: Option<PathBuf>,
+    pub python_dir: Option<PathBuf>,
+}
+
+pub fn quick_runtime_status() -> BundledRuntimeStatus {
+    let bundle = crate::supervisor::locate_bundle();
+    let (bundle_found, node_dir, python_dir) = match bundle {
+        Some(b) => {
+            let nd = b.node_bin.is_file().then(|| b.node_bin.parent().map(Path::to_path_buf)).flatten();
+            let pd = b.python_bin.as_ref().and_then(|p| p.parent().map(Path::to_path_buf));
+            (b.is_complete(), nd, pd)
+        }
+        None => (false, None, None),
     };
+    BundledRuntimeStatus {
+        bundle_found,
+        node_found: node_dir.is_some(),
+        python_found: python_dir.is_some(),
+        adapter_found: find_openwa_adapter_dir().is_some(),
+        node_dir,
+        python_dir,
+    }
+}
+
+/// Prepends bundled OpenWA Node.js and Python directories to `PATH` (preserving OS paths)
+/// and exports `BHOJANTRA_BUNDLED_*` hints so `setup_openwa.py` auto-detects them without
+/// requiring any manual installation or PATH edit.
+pub fn configure_command_runtimes(cmd: &mut Command) {
+    let Some(bundle) = crate::supervisor::locate_bundle() else {
+        return;
+    };
+    cmd.env("BHOJANTRA_OPENWA_BUNDLE_DIR", &bundle.root);
+    let mut prepend: Vec<PathBuf> = Vec::new();
+    if bundle.node_bin.is_file() {
+        if let Some(nd) = bundle.node_bin.parent() {
+            cmd.env("BHOJANTRA_BUNDLED_NODE_DIR", nd);
+            prepend.push(nd.to_path_buf());
+        }
+    }
+    if let Some(ref py_bin) = bundle.python_bin {
+        if let Some(pd) = py_bin.parent() {
+            cmd.env("BHOJANTRA_BUNDLED_PYTHON_DIR", pd);
+            prepend.push(pd.to_path_buf());
+        }
+    }
+    if !prepend.is_empty() {
+        let mut all_paths = prepend;
+        if let Some(existing) = std::env::var_os("PATH") {
+            all_paths.extend(std::env::split_paths(&existing));
+        }
+        #[cfg(windows)]
+        {
+            let sys_root = std::env::var("SystemRoot").unwrap_or_else(|_| r"C:\Windows".to_owned());
+            all_paths.push(PathBuf::from(&sys_root).join("System32"));
+            all_paths.push(PathBuf::from(sys_root));
+        }
+        if let Ok(joined) = std::env::join_paths(all_paths) {
+            cmd.env("PATH", joined);
+        }
+    }
+}
+
+/// Detects the bundled Python 3 runtime first, then system `PATH` (`python3`, `python`, `py -3`),
+/// then standard macOS/Windows installation locations.
+pub fn detect_python_binary() -> Option<String> {
+    if let Some(bundle) = crate::supervisor::locate_bundle() {
+        if let Some(py_bin) = bundle.python_bin {
+            if py_bin.is_file() {
+                return Some(py_bin.to_string_lossy().into_owned());
+            }
+        }
+    }
+    let mut candidates: Vec<String> = if cfg!(target_os = "windows") {
+        vec!["python".to_owned(), "py".to_owned()]
+    } else {
+        vec!["python3".to_owned(), "python".to_owned()]
+    };
+    #[cfg(not(target_os = "windows"))]
+    {
+        for abs in ["/opt/homebrew/bin/python3", "/usr/local/bin/python3", "/usr/bin/python3"] {
+            if Path::new(abs).is_file() {
+                candidates.push(abs.to_owned());
+            }
+        }
+    }
+    #[cfg(target_os = "windows")]
+    {
+        if let Ok(la) = std::env::var("LOCALAPPDATA") {
+            for rel in [
+                r"Programs\Python\Python312\python.exe",
+                r"Programs\Python\Python313\python.exe",
+                r"Programs\Python\Python311\python.exe",
+            ] {
+                let p = PathBuf::from(&la).join(rel);
+                if p.is_file() {
+                    candidates.push(p.to_string_lossy().into_owned());
+                }
+            }
+        }
+        for abs in [r"C:\Python312\python.exe", r"C:\Python313\python.exe"] {
+            if Path::new(abs).is_file() {
+                candidates.push(abs.to_owned());
+            }
+        }
+    }
     for bin in candidates {
-        let mut cmd = Command::new(bin);
-        if *bin == "py" {
+        let mut cmd = Command::new(&bin);
+        if bin == "py" {
             cmd.arg("-3");
         }
         cmd.arg("--version");
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            cmd.creation_flags(0x0800_0000);
+        }
         if let Ok(out) = cmd.output() {
             if out.status.success() {
                 let s = String::from_utf8_lossy(&out.stdout).to_string()
                     + &String::from_utf8_lossy(&out.stderr);
                 if s.contains("Python 3.") {
-                    return Some((*bin).to_owned());
+                    return Some(bin);
                 }
             }
         }
@@ -427,14 +544,18 @@ pub fn probe_whatsapp_environment() -> Result<EnvironmentProbe, String> {
         use std::os::windows::process::CommandExt;
         cmd.creation_flags(0x0800_0000);
     }
-    let out = cmd
-        .arg(&script)
-        .arg("probe")
-        .env("PYTHONUTF8", "1")
-        .env("PYTHONIOENCODING", "utf-8")
-        .current_dir(&adapter_dir)
-        .output()
-        .map_err(|e| format!("Failed to invoke Python probe: {e}"))?;
+    let out = {
+        let cmd_ref = cmd
+            .arg(&script)
+            .arg("probe")
+            .env("PYTHONUTF8", "1")
+            .env("PYTHONIOENCODING", "utf-8")
+            .current_dir(&adapter_dir);
+        configure_command_runtimes(cmd_ref);
+        cmd_ref
+            .output()
+            .map_err(|e| format!("Failed to invoke Python probe: {e}"))?
+    };
     if !out.status.success() {
         return Err(format!(
             "Python probe exited {:?}: {}",
@@ -462,16 +583,20 @@ pub fn build_whatsapp_setup_plan(mode: SetupMode) -> Result<SetupPlan, String> {
         use std::os::windows::process::CommandExt;
         cmd.creation_flags(0x0800_0000);
     }
-    let out = cmd
-        .arg(&script)
-        .arg("plan")
-        .arg("--mode")
-        .arg(mode.as_arg())
-        .env("PYTHONUTF8", "1")
-        .env("PYTHONIOENCODING", "utf-8")
-        .current_dir(&adapter_dir)
-        .output()
-        .map_err(|e| format!("Failed to invoke Python planner: {e}"))?;
+    let out = {
+        let cmd_ref = cmd
+            .arg(&script)
+            .arg("plan")
+            .arg("--mode")
+            .arg(mode.as_arg())
+            .env("PYTHONUTF8", "1")
+            .env("PYTHONIOENCODING", "utf-8")
+            .current_dir(&adapter_dir);
+        configure_command_runtimes(cmd_ref);
+        cmd_ref
+            .output()
+            .map_err(|e| format!("Failed to invoke Python planner: {e}"))?
+    };
     if !out.status.success() {
         return Err(format!(
             "Python planner exited {:?}: {}",

@@ -25,3 +25,4 @@ pub mod service_hub_ui;
 pub mod settings;
 pub mod staff;
 pub mod tables;
+pub mod totp_qr_ui;

@@ -7,11 +7,11 @@
     <key>CFBundleDisplayName</key>
     <string>Campus wali coffee</string>
     <key>CFBundleIdentifier</key>
-    <string>com.bhojantra.macos</string>
+    <string>restr.agrigence.in</string>
     <key>CFBundleVersion</key>
-    <string>1.0.0</string>
+    <string>1.1.0</string>
     <key>CFBundleShortVersionString</key>
-    <string>1.0.0</string>
+    <string>1.1.0</string>
     <key>CFBundleExecutable</key>
     <string>bhojantra-macos</string>
     <key>CFBundleIconFile</key>
@@ -22,6 +22,14 @@
     <string>Bhojanantra app by Agrigence · Support: info@agrigence.in · © 2026 Agrigence</string>
     <key>LSMinimumSystemVersion</key>
     <string>12.0</string>
+    <key>LSApplicationCategoryType</key>
+    <string>public.app-category.business</string>
+    <key>NSCameraUsageDescription</key>
+    <string>Used for staff attendance verification and QR scanning.</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>Used for optional voice features inside BHOJANTRA.</string>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>Used to connect to local LAN thermal printers and the loopback OpenWA WhatsApp sidecar on 127.0.0.1.</string>
     <key>NSHighResolutionCapable</key>
     <true/>
 </dict>

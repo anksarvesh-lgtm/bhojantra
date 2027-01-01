@@ -95,9 +95,9 @@ impl Role {
         }
     }
 
-    /// 2FA mandatory for Founder, Owner, Admin, Accountant, and Manager.
+    /// 2FA mandatory for all roles except Waiter (`OrderTaker`) and Kitchen (`Chef`).
     pub fn requires_2fa(self) -> bool {
-        matches!(self, Role::Founder | Role::Owner | Role::Admin | Role::Accountant | Role::Manager)
+        !matches!(self, Role::OrderTaker | Role::Chef)
     }
 
     /// Co-equal Founder/Owner have unrestricted all-outlet access.
@@ -1062,6 +1062,8 @@ pub struct AppSettings {
     pub kds_url_token: String,
     pub totp_enabled: bool,
     pub totp_secret: String,
+    #[serde(default)]
+    pub totp_verified: bool,
     pub active_lang: String,
     pub rtl_enabled: bool,
     pub demo_mode: bool,

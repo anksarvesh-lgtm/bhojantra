@@ -120,7 +120,7 @@ const ROLES_FINANCE: &[Role] = &[
 ];
 const ROLES_HR: &[Role] = &[Role::Founder, Role::Owner, Role::Admin, Role::Manager];
 
-fn view_palette(state: &AppState) -> Palette {
+pub(crate) fn view_palette(state: &AppState) -> Palette {
     Palette::for_mode(state.theme, state.settings.glass_intensity)
 }
 

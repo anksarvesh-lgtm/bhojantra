@@ -22,6 +22,7 @@ pub mod math;
 pub mod models;
 pub mod ops_models;
 pub mod ops_phase3;
+pub mod persistence;
 pub mod qr;
 pub mod rbac;
 pub mod revenue_phase7;

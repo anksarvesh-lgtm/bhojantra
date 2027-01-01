@@ -4,7 +4,7 @@
 //! Step 3: Review Summary & Launch
 
 use crate::theme::{Palette, R_LG, R_MD, R_SM};
-use crate::views::modules_ui;
+use crate::views::{modules_ui, totp_qr_ui};
 use crate::widgets::{btn_primary, btn_secondary, btn_success, chip_tab, pill, PillTone};
 use bhojantra_core::founder::FounderTool;
 use bhojantra_core::{AppState, NavSection, OrderType};
@@ -66,14 +66,39 @@ pub fn render_onboarding_wizard(ctx: &egui::Context, state: &mut AppState, p: &P
                     });
 
                     ui.add_space(10.0);
+                    // Animated step progress bar (1 -> 4)
+                    let target_frac = (state.onboarding_step as f32 + 1.0) / 4.0;
+                    let (bar_r, _) = ui.allocate_exact_size(vec2(inner_w, 6.0), egui::Sense::hover());
+                    ui.painter().rect_filled(bar_r, CornerRadius::same(3), p.line);
+                    let fill_w = (bar_r.width() * target_frac).max(16.0);
+                    let fill_r = egui::Rect::from_min_size(bar_r.min, vec2(fill_w, bar_r.height()));
+                    ui.painter().rect_filled(fill_r, CornerRadius::same(3), p.coral);
+                    if !reduced {
+                        let pulse = crate::motion::pulse_phase(ctx, 2.4, reduced);
+                        ui.painter().rect_filled(
+                            fill_r,
+                            CornerRadius::same(3),
+                            Color32::from_white_alpha((32.0 * pulse) as u8),
+                        );
+                    }
+                    ui.add_space(8.0);
                     ui.horizontal_wrapped(|ui| {
                         for (idx, lbl) in [
                             (0u8, "1. Profile & Mode"),
-                            (1u8, "2. Tools & Options"),
-                            (2u8, "3. Review & Launch"),
+                            (1u8, "2. 2FA Security (QR)"),
+                            (2u8, "3. Tools & Options"),
+                            (3u8, "4. Review & Launch"),
                         ] {
                             if chip_tab(ui, lbl, state.onboarding_step == idx, p).clicked() {
-                                state.onboarding_step = idx;
+                                if idx > 1 && state.onboarding_requires_2fa_setup() {
+                                    state.onboarding_step = 1;
+                                    state.push_toast(
+                                        bhojantra_core::ToastKind::Warning,
+                                        "Complete 2FA QR verification first (not required for Waiter or Kitchen).",
+                                    );
+                                } else {
+                                    state.onboarding_step = idx;
+                                }
                             }
                         }
                     });
@@ -94,6 +119,23 @@ pub fn render_onboarding_wizard(ctx: &egui::Context, state: &mut AppState, p: &P
                             match state.onboarding_step {
                                 0 => render_step_profile(ui, state, p, inner_w - 8.0),
                                 1 => {
+                                    totp_qr_ui::render_totp_qr_panel(
+                                        ui,
+                                        state,
+                                        p,
+                                        "Two-Factor Authentication (2FA QR Setup)",
+                                    );
+                                    if state.onboarding_requires_2fa_setup() {
+                                        ui.add_space(8.0);
+                                        pill(
+                                            ui,
+                                            "Scan QR & verify your 6-digit code before continuing (Waiter & Kitchen are exempt).",
+                                            PillTone::Warn,
+                                            p,
+                                        );
+                                    }
+                                }
+                                2 => {
                                     let all_tools_n = FounderTool::ALL.len()
                                         + NavSection::ALL.len()
                                         + usize::from(!cfg!(target_os = "android"));
@@ -127,9 +169,16 @@ pub fn render_onboarding_wizard(ctx: &egui::Context, state: &mut AppState, p: &P
                             state.onboarding_step -= 1;
                         }
                         ui.with_layout(egui::Layout::right_to_left(Align::Center), |ui| {
-                            if state.onboarding_step < 2 {
+                            if state.onboarding_step < 3 {
                                 if btn_primary(ui, "Continue", p, 36.0).clicked() {
-                                    state.onboarding_step += 1;
+                                    if state.onboarding_step == 1 && state.onboarding_requires_2fa_setup() {
+                                        state.push_toast(
+                                            bhojantra_core::ToastKind::Warning,
+                                            "Complete 2FA QR verification first (not required for Waiter or Kitchen).",
+                                        );
+                                    } else {
+                                        state.onboarding_step += 1;
+                                    }
                                 }
                             } else if btn_success(ui, "Save & Launch Outlet", p, 36.0).clicked() {
                                 state.complete_onboarding_wizard();
@@ -323,6 +372,13 @@ fn render_step_review(ui: &mut Ui, state: &mut AppState, p: &Palette, avail_w: f
                     pill(ui, &format!("{} · {mode}", state.settings.default_tax.title), PillTone::Ok, p);
                 } else {
                     pill(ui, "GST: Off (Non-GST)", PillTone::Neutral, p);
+                }
+                if !state.active_role.requires_2fa() {
+                    pill(ui, "2FA: Exempt", PillTone::Neutral, p);
+                } else if state.settings.totp_verified {
+                    pill(ui, "2FA: Verified", PillTone::Ok, p);
+                } else {
+                    pill(ui, "2FA: Pending", PillTone::Warn, p);
                 }
             });
             ui.add_space(4.0);

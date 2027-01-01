@@ -326,7 +326,7 @@ mod tests {
         assert!(r.body.contains("\"BHOJANTRA\""));
 
         let b = st.dispatch_at(&mk_req("GET", "/api/v1/brand", &[], Value::Null), NOW);
-        assert!(b.body.contains("com.bhojantra.app") && b.body.contains("com.bhojantra.macos"));
+        assert!(b.body.contains("restr.agrigence.in"));
         assert!(b.body.contains("Campus wali coffee") && b.body.contains("Bhojanantra app by Agrigence") && b.body.contains("info@agrigence.in"));
 
         let m = st.dispatch_at(&mk_req("GET", "/v1/modules", &[], Value::Null), NOW);

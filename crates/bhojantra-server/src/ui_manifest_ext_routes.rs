@@ -232,7 +232,7 @@ impl ServerState {
             "support_email": brand::SUPPORT_EMAIL,
             "platform": platform,
             "messaging_gateway_enabled": !is_android,
-            "native_targets": ["com.bhojantra.app", "BHOJANTRA.Windows", "com.bhojantra.macos"],
+            "native_targets": ["restr.agrigence.in", "restr.agrigence.in", "restr.agrigence.in"],
             "app_profiles": [
                 "founder_admin_mobile",
                 "staff_mobile",

@@ -648,15 +648,26 @@ fn render_security(ui: &mut Ui, ctx: &mut ShellAppCtx<'_>, c: &ShellColors) {
 
     group_label(ui, "Authentication", c);
     inset_group(ui, c, |ui| {
-        if toggle_row(ui, "Enforce TOTP 2FA", "Require RFC 6238 authenticator codes on privileged roles.", &mut ctx.state.settings.capabilities.totp_2fa_enabled, c) {
+        if toggle_row(ui, "Enforce TOTP 2FA", "Require RFC 6238 authenticator codes for all roles except Waiter & Kitchen.", &mut ctx.state.settings.capabilities.totp_2fa_enabled, c) {
             ctx.state.sync_capabilities_state();
         }
         hairline(ui, c);
-        row_shell(ui, "Lock Session Now", "Display macOS-style lock screen while keeping open work alive.", |ui| {
+        row_shell(ui, "Lock Session Now", "Display lock screen while keeping open work alive.", |ui| {
             if mac_button(ui, "Lock Screen", false, c).clicked() {
                 ctx.state.screen_locked = true;
             }
         }, c);
+    });
+
+    group_label(ui, "2FA Authenticator QR (Setup or Change Anytime)", c);
+    let pal = crate::shell::apps::view_palette(ctx.state);
+    inset_group(ui, c, |ui| {
+        crate::views::totp_qr_ui::render_totp_qr_inner(
+            ui,
+            ctx.state,
+            &pal,
+            "Scan QR with Authenticator App",
+        );
     });
 
     group_label(ui, "Role Access Matrix (10 Roles)", c);
@@ -672,6 +683,8 @@ fn render_security(ui: &mut Ui, ctx: &mut ShellAppCtx<'_>, c: &ShellColors) {
             }
             if role.requires_2fa() {
                 tags.push("2FA");
+            } else {
+                tags.push("NO 2FA");
             }
             let sub = tags.join(" · ");
             row_shell(ui, role.label(), &sub, |ui| {

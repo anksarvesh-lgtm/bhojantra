@@ -9,9 +9,10 @@ use bhojantra_core::{AppState, ToastKind};
 #[cfg(not(target_os = "android"))]
 use bhojantra_micro_llm::{scan_serial_ports, MCU_BUDGET_SPECS};
 use bhojantra_micro_llm::{
-    list_models_in_dir, resolve_safe_model_path, run_synthetic_self_test, synthesize_wav,
-    GenerationRequest, ModelSummary, Tokenizer, Transformer, DEFAULT_MAX_MODEL_BYTES,
-    STORIES260K_GOLDEN_OUTPUT, STORIES260K_GOLDEN_PROMPT, STORIES260K_GOLDEN_STEPS, VOICE_PRESETS,
+    list_models_in_dir, load_embedded_default_model, resolve_safe_model_path,
+    run_synthetic_self_test, synthesize_wav, GenerationRequest, ModelSummary, Tokenizer,
+    Transformer, DEFAULT_MAX_MODEL_BYTES, STORIES260K_GOLDEN_OUTPUT, STORIES260K_GOLDEN_PROMPT,
+    STORIES260K_GOLDEN_STEPS, VOICE_PRESETS,
 };
 use egui::{CornerRadius, Frame, Margin, RichText, Stroke, Ui};
 use std::path::Path;
@@ -286,8 +287,16 @@ fn try_auto_load_bundled() -> RuntimeHolder {
                 holder.model = Some(model);
                 holder.tokenizer = Some(tok);
                 holder.summary = Some(sum);
+                return holder;
             }
         }
+    }
+    // Always fall back to the compiled-in MIT default checkpoint + tokenizer so
+    // macOS, Windows (including standalone .exe), and Android need zero file setup.
+    if let Ok((model, tok, sum)) = load_embedded_default_model() {
+        holder.model = Some(model);
+        holder.tokenizer = Some(tok);
+        holder.summary = Some(sum);
     }
     holder
 }
@@ -484,7 +493,7 @@ pub fn render_card(ui: &mut Ui, state: &mut AppState, p: &Palette) {
         } else {
             ui.label(
                 RichText::new(
-                    "Place stories260K.bin (or any llama2.c v0 FP32 / v2 Q8_0 .bin) + tokenizer .bin in a local folder below, or run the built-in synthetic self-test.",
+                    "Default MIT model (stories260K.bin + tok512_stories.bin) is embedded inside BHOJANTRA — click Restore Embedded Default below or load a custom .bin checkpoint.",
                 )
                 .size(12.2)
                 .color(p.muted),
@@ -570,6 +579,22 @@ pub fn render_card(ui: &mut Ui, state: &mut AppState, p: &Palette) {
                     guard.last_tok_s = 0.0;
                     guard.last_golden = None;
                     state.push_toast(ToastKind::Info, "Unloaded checkpoint from memory");
+                }
+            } else if btn_secondary(ui, "Restore Embedded Default", p, 32.0).clicked() {
+                match load_embedded_default_model() {
+                    Ok((m, t, s)) => {
+                        let mut guard = runtime().lock().expect("micro-llm mutex");
+                        guard.model = Some(m);
+                        guard.tokenizer = Some(t);
+                        guard.summary = Some(s);
+                        guard.last_tok_s = 0.0;
+                        guard.last_golden = None;
+                        state.push_toast(
+                            ToastKind::Success,
+                            "Restored embedded stories260K.bin + tok512_stories.bin",
+                        );
+                    }
+                    Err(e) => state.push_toast(ToastKind::Error, e),
                 }
             }
         });

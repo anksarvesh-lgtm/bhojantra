@@ -14,9 +14,9 @@ pub const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const COPYRIGHT_NOTICE: &str =
     "Campus wali coffee · Bhojanantra app by Agrigence · © 2026 Agrigence";
 
-pub const BUNDLE_ID_MACOS: &str = "com.bhojantra.macos";
-pub const APP_ID_ANDROID: &str = "com.bhojantra.app";
-pub const WIN_ASSEMBLY_IDENTITY: &str = "BHOJANTRA.Windows";
+pub const BUNDLE_ID_MACOS: &str = "restr.agrigence.in";
+pub const APP_ID_ANDROID: &str = "restr.agrigence.in";
+pub const WIN_ASSEMBLY_IDENTITY: &str = "restr.agrigence.in";
 
 pub const DEFAULT_DOMAIN: &str = "bhojantra.local";
 pub const DEFAULT_OWNER_EMAIL: &str = "info@agrigence.in";

@@ -174,9 +174,16 @@ pub fn render(ui: &mut Ui, state: &mut AppState, p: &Palette) {
             });
         }
         SettingsTab::Security => {
+            crate::views::totp_qr_ui::render_totp_qr_panel(
+                ui,
+                state,
+                p,
+                "2FA Authenticator QR (Setup or Change Anytime)",
+            );
+            ui.add_space(10.0);
             glass_card(ui, p, |ui| {
                 ui.label(RichText::new("Unified 10-Role Governance, 2FA & Custom Permissions").size(16.0).strong().color(p.ink));
-                if ui.checkbox(&mut state.settings.capabilities.totp_2fa_enabled, "Enforce RFC 6238 TOTP 2FA on privileged roles").changed() {
+                if ui.checkbox(&mut state.settings.capabilities.totp_2fa_enabled, "Enforce RFC 6238 TOTP 2FA for all roles except Waiter & Kitchen").changed() {
                     state.sync_capabilities_state();
                 }
                 ui.add_space(8.0);
@@ -186,7 +193,7 @@ pub fn render(ui: &mut Ui, state: &mut AppState, p: &Palette) {
                             ui.label(RichText::new(role.label()).strong().color(p.ink));
                             pill(ui, role.short_badge(), PillTone::Info, p);
                             if role.is_global_access() { pill(ui, "ALL OUTLETS", PillTone::Ok, p); }
-                            if role.requires_2fa() { pill(ui, "2FA", PillTone::Warn, p); }
+                            if role.requires_2fa() { pill(ui, "2FA", PillTone::Warn, p); } else { pill(ui, "NO 2FA", PillTone::Neutral, p); }
                             ui.with_layout(egui::Layout::right_to_left(Align::Center), |ui| {
                                 if btn_secondary(ui, "Preview", p, 26.0).clicked() {
                                     state.switch_role(role);

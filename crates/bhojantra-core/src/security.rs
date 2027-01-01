@@ -134,7 +134,266 @@ pub fn verify_razorpay_signature(secret: &str, body: &[u8], signature_hex: &str)
     ct_eq(expected.as_bytes(), signature_hex.trim().to_ascii_lowercase().as_bytes())
 }
 
-// ── TOTP 2FA (RFC 6238, SHA-256 / 30s window / 6 digits) ────────────────────
+// ── TOTP 2FA (RFC 6238, legacy SHA-256 + standard Authenticator HMAC-SHA1/Base32) ──
+
+/// Pure-Rust FIPS 180-4 SHA-1 (used strictly for RFC 6238 HMAC-SHA1 TOTP compatibility
+/// with Google Authenticator, Apple Passwords, Microsoft Authenticator, and Authy).
+pub fn sha1(data: &[u8]) -> [u8; 20] {
+    let mut h0: u32 = 0x6745_2301;
+    let mut h1: u32 = 0xEFCD_AB89;
+    let mut h2: u32 = 0x98BA_DCFE;
+    let mut h3: u32 = 0x1032_5476;
+    let mut h4: u32 = 0xC3D2_E1F0;
+
+    let bit_len = (data.len() as u64).wrapping_mul(8);
+    let mut padded = data.to_vec();
+    padded.push(0x80);
+    while (padded.len() % 64) != 56 {
+        padded.push(0);
+    }
+    padded.extend_from_slice(&bit_len.to_be_bytes());
+
+    let mut w = [0u32; 80];
+    for chunk in padded.chunks_exact(64) {
+        for i in 0..16 {
+            w[i] = u32::from_be_bytes([
+                chunk[i * 4],
+                chunk[i * 4 + 1],
+                chunk[i * 4 + 2],
+                chunk[i * 4 + 3],
+            ]);
+        }
+        for i in 16..80 {
+            w[i] = (w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16]).rotate_left(1);
+        }
+        let (mut a, mut b, mut c, mut d, mut e) = (h0, h1, h2, h3, h4);
+        for i in 0..80 {
+            let (f, k) = match i {
+                0..=19 => ((b & c) | ((!b) & d), 0x5A82_7999u32),
+                20..=39 => (b ^ c ^ d, 0x6ED9_EBA1u32),
+                40..=59 => ((b & c) | (b & d) | (c & d), 0x8F1B_BCDC_u32),
+                _ => (b ^ c ^ d, 0xCA62_C1D6u32),
+            };
+            let temp = a
+                .rotate_left(5)
+                .wrapping_add(f)
+                .wrapping_add(e)
+                .wrapping_add(k)
+                .wrapping_add(w[i]);
+            e = d;
+            d = c;
+            c = b.rotate_left(30);
+            b = a;
+            a = temp;
+        }
+        h0 = h0.wrapping_add(a);
+        h1 = h1.wrapping_add(b);
+        h2 = h2.wrapping_add(c);
+        h3 = h3.wrapping_add(d);
+        h4 = h4.wrapping_add(e);
+    }
+
+    let mut out = [0u8; 20];
+    for (i, word) in [h0, h1, h2, h3, h4].into_iter().enumerate() {
+        out[i * 4..i * 4 + 4].copy_from_slice(&word.to_be_bytes());
+    }
+    out
+}
+
+pub fn hmac_sha1(key: &[u8], msg: &[u8]) -> [u8; 20] {
+    let mut k_pad = [0u8; 64];
+    if key.len() > 64 {
+        let kh = sha1(key);
+        k_pad[..20].copy_from_slice(&kh);
+    } else {
+        k_pad[..key.len()].copy_from_slice(key);
+    }
+    let mut ipad = [0x36u8; 64];
+    let mut opad = [0x5cu8; 64];
+    for i in 0..64 {
+        ipad[i] ^= k_pad[i];
+        opad[i] ^= k_pad[i];
+    }
+    let mut inner = Vec::with_capacity(64 + msg.len());
+    inner.extend_from_slice(&ipad);
+    inner.extend_from_slice(msg);
+    let inner_hash = sha1(&inner);
+    let mut outer = Vec::with_capacity(64 + 20);
+    outer.extend_from_slice(&opad);
+    outer.extend_from_slice(&inner_hash);
+    sha1(&outer)
+}
+
+const BASE32_ALPHABET: &[u8; 32] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+
+pub fn base32_encode(bytes: &[u8]) -> String {
+    let mut out = String::with_capacity((bytes.len() * 8).div_ceil(5));
+    let mut acc: u32 = 0;
+    let mut bits: u32 = 0;
+    for &b in bytes {
+        acc = (acc << 8) | u32::from(b);
+        bits += 8;
+        while bits >= 5 {
+            bits -= 5;
+            out.push(BASE32_ALPHABET[((acc >> bits) & 0x1F) as usize] as char);
+        }
+    }
+    if bits > 0 {
+        out.push(BASE32_ALPHABET[((acc << (5 - bits)) & 0x1F) as usize] as char);
+    }
+    out
+}
+
+pub fn base32_decode(input: &str) -> Option<Vec<u8>> {
+    let mut acc: u32 = 0;
+    let mut bits: u32 = 0;
+    let mut out = Vec::with_capacity(input.len() * 5 / 8);
+    for raw in input.bytes() {
+        if matches!(raw, b' ' | b'-' | b'=' | b'\t' | b'\r' | b'\n') {
+            continue;
+        }
+        let u = raw.to_ascii_uppercase();
+        let val = match u {
+            b'A'..=b'Z' => u - b'A',
+            b'2'..=b'7' => u - b'2' + 26,
+            _ => return None,
+        };
+        acc = (acc << 5) | u32::from(val);
+        bits += 5;
+        if bits >= 8 {
+            bits -= 8;
+            out.push(((acc >> bits) & 0xFF) as u8);
+        }
+    }
+    Some(out)
+}
+
+/// Groups a Base32 key into 4-character blocks for easy manual entry.
+pub fn format_base32_grouped(secret: &str) -> String {
+    let clean: String = secret
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric())
+        .map(|c| c.to_ascii_uppercase())
+        .collect();
+    let mut out = String::with_capacity(clean.len() + clean.len() / 4);
+    for (i, ch) in clean.chars().enumerate() {
+        if i > 0 && i % 4 == 0 {
+            out.push(' ');
+        }
+        out.push(ch);
+    }
+    out
+}
+
+fn fill_os_random(buf: &mut [u8]) -> Result<(), String> {
+    #[cfg(unix)]
+    {
+        use std::io::Read;
+        let mut f = std::fs::File::open("/dev/urandom")
+            .map_err(|e| format!("CSPRNG unavailable: {e}"))?;
+        f.read_exact(buf)
+            .map_err(|e| format!("CSPRNG read failed: {e}"))?;
+        Ok(())
+    }
+    #[cfg(windows)]
+    {
+        #[link(name = "bcrypt")]
+        extern "system" {
+            fn BCryptGenRandom(
+                h_algorithm: *mut std::ffi::c_void,
+                pb_buffer: *mut u8,
+                cb_buffer: u32,
+                dw_flags: u32,
+            ) -> i32;
+        }
+        let status = unsafe { BCryptGenRandom(std::ptr::null_mut(), buf.as_mut_ptr(), buf.len() as u32, 0x0000_0002) };
+        if status == 0 {
+            Ok(())
+        } else {
+            Err(format!("BCryptGenRandom failed (NTSTATUS 0x{status:08x})"))
+        }
+    }
+}
+
+/// Generates a fresh 160-bit (20-byte / 32-char) Base32 TOTP secret using the OS CSPRNG.
+pub fn generate_totp_base32_secret() -> String {
+    let mut raw = [0u8; 20];
+    fill_os_random(&mut raw).expect("OS CSPRNG must succeed for 2FA secret generation");
+    base32_encode(&raw)
+}
+
+/// Standard RFC 6238 HMAC-SHA1 TOTP code (matches Google/Apple/Microsoft Authenticator).
+pub fn totp_sha1_code_at(secret: &[u8], unix_secs: u64, step_secs: u64) -> String {
+    let counter = unix_secs / step_secs.max(1);
+    let mac = hmac_sha1(secret, &counter.to_be_bytes());
+    let offset = (mac[19] & 0x0F) as usize;
+    let bin = ((u32::from(mac[offset]) & 0x7F) << 24)
+        | (u32::from(mac[offset + 1]) << 16)
+        | (u32::from(mac[offset + 2]) << 8)
+        | u32::from(mac[offset + 3]);
+    format!("{:06}", bin % 1_000_000)
+}
+
+pub fn verify_totp_sha1(secret: &[u8], code: &str, unix_secs: u64) -> bool {
+    let trimmed = code.trim();
+    if trimmed.len() != 6 || !trimmed.bytes().all(|b| b.is_ascii_digit()) {
+        return false;
+    }
+    let step = 30u64;
+    for delta in [-1i64, 0, 1] {
+        let ts = if delta < 0 {
+            unix_secs.saturating_sub(step)
+        } else {
+            unix_secs.saturating_add((delta as u64) * step)
+        };
+        let expected = totp_sha1_code_at(secret, ts, step);
+        if ct_eq(expected.as_bytes(), trimmed.as_bytes()) {
+            return true;
+        }
+    }
+    false
+}
+
+/// Verifies a 6-digit TOTP code against either a Base32 HMAC-SHA1 authenticator secret
+/// (Google/Apple/Microsoft Authenticator) or a legacy raw SHA-256 secret.
+pub fn verify_totp_any(secret_str: &str, code: &str, unix_secs: u64) -> bool {
+    let s = secret_str.trim();
+    if s.is_empty() {
+        return false;
+    }
+    if let Some(decoded) = base32_decode(s) {
+        if decoded.len() >= 10 && verify_totp_sha1(&decoded, code, unix_secs) {
+            return true;
+        }
+    }
+    verify_totp_code(s.as_bytes(), code, unix_secs)
+}
+
+/// Builds a full RFC Key-URI (`otpauth://totp/...`) with explicit `algorithm=SHA1`,
+/// `digits=6`, and `period=30` so Google Authenticator, Microsoft Authenticator, Apple
+/// Passwords, Authy, 1Password, Bitwarden, Proton Pass, KeePassXC, and Duo Mobile all
+/// configure identically. Sized under Version 13-H QR's 177-byte capacity.
+pub fn build_otpauth_uri(issuer: &str, account: &str, base32_secret: &str) -> String {
+    let clean_issuer: String = issuer
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric())
+        .take(16)
+        .collect();
+    let iss = if clean_issuer.is_empty() { "BHOJANTRA" } else { clean_issuer.as_str() };
+    let clean_acct: String = account
+        .trim()
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || matches!(c, '@' | '.' | '_' | '-'))
+        .take(40)
+        .collect();
+    let acct = if clean_acct.is_empty() { "user" } else { clean_acct.as_str() };
+    let secret: String = base32_secret
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric())
+        .map(|c| c.to_ascii_uppercase())
+        .collect();
+    format!("otpauth://totp/{iss}:{acct}?secret={secret}&issuer={iss}&algorithm=SHA1&digits=6&period=30")
+}
 
 pub fn totp_code_at(secret: &[u8], unix_secs: u64, step_secs: u64) -> String {
     let counter = unix_secs / step_secs.max(1);
@@ -364,6 +623,24 @@ mod tests {
         assert!(verify_totp_code(secret, &code, 1_798_600_000));
         assert!(verify_totp_code(secret, &code, 1_798_600_029));
         assert!(!verify_totp_code(secret, "000000", 1_798_600_000));
+
+        // RFC 6238 SHA-1 vector (key "12345678901234567890", t=59 -> last 6 digits of 94287082)
+        let rfc_key = b"12345678901234567890";
+        assert_eq!(totp_sha1_code_at(rfc_key, 59, 30), "287082");
+        assert!(verify_totp_sha1(rfc_key, "287082", 59));
+        let b32 = base32_encode(rfc_key);
+        assert_eq!(base32_decode(&b32).as_deref(), Some(rfc_key.as_slice()));
+        assert!(verify_totp_any(&b32, "287082", 59));
+        let gen1 = generate_totp_base32_secret();
+        let gen2 = generate_totp_base32_secret();
+        assert_eq!(gen1.len(), 32);
+        assert_ne!(gen1, gen2);
+        let uri = build_otpauth_uri("BHOJANTRA", "founder@agrigence.in", &gen1);
+        assert!(uri.starts_with("otpauth://totp/BHOJANTRA:"));
+        assert!(uri.contains("&algorithm=SHA1&digits=6&period=30"));
+        assert!(uri.len() <= 177, "URI too long for QR Version 13-H: {} bytes", uri.len());
+        let qr = crate::qr::encode_qr_h(uri.as_bytes()).expect("otpauth URI encodes to QR");
+        assert!(qr.version >= 10 && qr.version <= 13);
 
         let tok = issue_attendance_qr("out-main", "qr_hmac_secret_2026", 1_798_600_000, 60);
         assert!(verify_attendance_qr(&tok, "out-main", "qr_hmac_secret_2026", 1_798_600_050, 60));

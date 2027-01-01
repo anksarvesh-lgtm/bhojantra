@@ -34,6 +34,30 @@ pub const STORIES260K_GOLDEN_STEPS: usize = 48;
 pub const STORIES260K_GOLDEN_OUTPUT: &str =
     "Once upon a time, there was a little girl named Lily. She loved to play outside in the park. One day, she saw a big, red ball. She wanted to";
 
+/// Embedded MIT-licensed default `stories260K.bin` checkpoint (from
+/// `micro-llm/esp32-llm/data/` / `karpathy/tinyllamas`). Eliminates any manual
+/// file loading across macOS, Windows (incl. standalone `.exe`), and Android.
+pub const EMBEDDED_STORIES260K_BYTES: &[u8] =
+    include_bytes!("../../../assets/micro-llm/stories260K.bin");
+/// Embedded MIT-licensed `tok512_stories.bin` vocabulary matching `stories260K.bin`.
+pub const EMBEDDED_TOK512_BYTES: &[u8] =
+    include_bytes!("../../../assets/micro-llm/tok512_stories.bin");
+/// Embedded MIT-licensed 32k Llama-2 `tokenizer.bin` (from `micro-llm/third_party/llama2.c/`).
+pub const EMBEDDED_LLAMA2_32K_TOK_BYTES: &[u8] =
+    include_bytes!("../../../assets/micro-llm/tokenizer.bin");
+
+/// Loads the built-in embedded MIT `stories260K.bin` + `tok512_stories.bin` pair
+/// purely from memory with zero filesystem setup required.
+pub fn load_embedded_default_model() -> Result<(Transformer, Tokenizer, ModelSummary), String> {
+    let model = Transformer::from_bytes(
+        EMBEDDED_STORIES260K_BYTES,
+        "stories260K.bin (embedded default)".to_owned(),
+    )?;
+    let summary = model.summary();
+    let tok = Tokenizer::from_bytes(EMBEDDED_TOK512_BYTES, summary.config.vocab_size)?;
+    Ok((model, tok, summary))
+}
+
 /// File entry discovered inside a configured models directory.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ModelFileEntry {
@@ -254,6 +278,32 @@ mod tests {
             .expect("generate golden");
         assert_eq!(res.text, STORIES260K_GOLDEN_OUTPUT);
         assert!(res.tok_per_sec > 1.0);
+    }
+
+    #[test]
+    fn embedded_default_model_and_32k_tok_work_without_disk() {
+        let (mut model, tok, summary) =
+            load_embedded_default_model().expect("load embedded default model");
+        assert_eq!(summary.format, ModelFormat::Fp32V0);
+        let res = model
+            .generate(
+                &tok,
+                &GenerationRequest {
+                    prompt: STORIES260K_GOLDEN_PROMPT.to_owned(),
+                    steps: STORIES260K_GOLDEN_STEPS,
+                    temperature: 0.0,
+                    top_p: 0.9,
+                    seed: 1,
+                },
+            )
+            .expect("generate from embedded default");
+        assert_eq!(res.text, STORIES260K_GOLDEN_OUTPUT);
+
+        let tok32 = Tokenizer::from_bytes(EMBEDDED_LLAMA2_32K_TOK_BYTES, 32_000)
+            .expect("load embedded 32k tokenizer");
+        let ids = tok32.encode("Once upon a time", true, false);
+        assert!(!ids.is_empty());
+        assert_eq!(ids[0], 1);
     }
 
     #[test]

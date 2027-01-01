@@ -382,6 +382,13 @@ fn render_onboarding_kyc(ui: &mut Ui, state: &mut AppState, p: &Palette) {
             }
         }
     });
+    ui.add_space(10.0);
+    crate::views::totp_qr_ui::render_totp_qr_panel(
+        ui,
+        state,
+        p,
+        "2FA Authenticator QR (Required except Waiter & Kitchen)",
+    );
 }
 
 fn render_pin_devices_help(ui: &mut Ui, state: &mut AppState, p: &Palette) {

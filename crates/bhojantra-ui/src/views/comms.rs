@@ -35,13 +35,7 @@ pub fn render(ui: &mut Ui, state: &mut AppState, p: &Palette) {
         0 => {
             #[cfg(not(target_os = "android"))]
             {
-                glass_card(ui, p, |ui| {
-                    ui.label(
-                        RichText::new("WhatsApp & OpenWA are unified in the main WhatsApp tab (single built-in engine, loopback 127.0.0.1, updates disabled).")
-                            .size(12.8)
-                            .color(p.muted),
-                    );
-                });
+                render_runtime_banner(ui, state, p);
                 ui.add_space(10.0);
             }
             glass_card(ui, p, |ui| {
@@ -442,12 +436,22 @@ pub fn render_openwa_accounts_card(ui: &mut Ui, state: &mut AppState, p: &Palett
 }
 
 #[cfg(not(target_os = "android"))]
+type PendingProbeResult = (
+    Result<bhojantra_messaging::setup::EnvironmentProbe, String>,
+    Option<bhojantra_messaging::setup::SetupPlan>,
+);
+
+#[cfg(not(target_os = "android"))]
 struct OpenWaSetupUiState {
     mode: bhojantra_messaging::setup::SetupMode,
     probe: Option<bhojantra_messaging::setup::EnvironmentProbe>,
     plan: Option<bhojantra_messaging::setup::SetupPlan>,
     last_error: String,
     consent_checked: bool,
+    auto_probed: bool,
+    probing: bool,
+    show_inline_setup: bool,
+    pending_probe: std::sync::Arc<std::sync::Mutex<Option<PendingProbeResult>>>,
     runner: bhojantra_messaging::setup::OpenWaSetupRunner,
 }
 
@@ -462,21 +466,187 @@ fn openwa_setup_ui() -> &'static std::sync::Mutex<OpenWaSetupUiState> {
             plan: None,
             last_error: String::new(),
             consent_checked: false,
+            auto_probed: false,
+            probing: false,
+            show_inline_setup: false,
+            pending_probe: std::sync::Arc::new(std::sync::Mutex::new(None)),
             runner: bhojantra_messaging::setup::OpenWaSetupRunner::new(),
         })
     })
 }
 
-/// Desktop-only pre-planned Python + Docker / Node.js auto-setup panel for OpenWA
-/// (WhatsApp). Shown to User / Manager / Founder whenever setting up WhatsApp on
-/// macOS or Windows; strictly excluded from Android builds.
 #[cfg(not(target_os = "android"))]
-pub fn render_openwa_setup_panel(ui: &mut Ui, state: &mut AppState, p: &Palette) {
-    use bhojantra_messaging::setup::{
-        build_whatsapp_setup_plan, find_openwa_adapter_dir, probe_whatsapp_environment, SetupMode,
+fn poll_and_maybe_auto_probe(ctx: &egui::Context, force: bool, mode: bhojantra_messaging::setup::SetupMode) {
+    use bhojantra_messaging::setup::{build_whatsapp_setup_plan, probe_whatsapp_environment};
+
+    let spawn_slot = {
+        let mut g = openwa_setup_ui().lock().expect("openwa ui mutex");
+        // Drain completed background probe result if ready.
+        let completed = g
+            .pending_probe
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .take();
+        if let Some((res_probe, res_plan)) = completed {
+            g.probing = false;
+            match res_probe {
+                Ok(pr) => {
+                    g.probe = Some(pr);
+                    g.last_error.clear();
+                }
+                Err(err) => g.last_error = err,
+            }
+            if res_plan.is_some() {
+                g.plan = res_plan;
+            }
+        }
+        if g.probing {
+            ctx.request_repaint_after(std::time::Duration::from_millis(200));
+            None
+        } else if force || !g.auto_probed {
+            g.auto_probed = true;
+            g.probing = true;
+            Some(g.pending_probe.clone())
+        } else {
+            None
+        }
     };
 
-    let (mode, probe, plan, last_error, mut consent_checked, snap) = {
+    if let Some(slot) = spawn_slot {
+        let ctx_cb = ctx.clone();
+        std::thread::spawn(move || {
+            let rp = probe_whatsapp_environment();
+            let pl = build_whatsapp_setup_plan(mode).ok();
+            *slot.lock().unwrap_or_else(|e| e.into_inner()) = Some((rp, pl));
+            ctx_cb.request_repaint();
+        });
+        ctx.request_repaint_after(std::time::Duration::from_millis(200));
+    }
+}
+
+/// Auto-configured runtime banner shown at the top of `Communications & Integrations`
+/// so Node.js, Python, and OpenWA status appear immediately without manual checks.
+#[cfg(not(target_os = "android"))]
+fn render_runtime_banner(ui: &mut Ui, state: &mut AppState, p: &Palette) {
+    let cur_mode = openwa_setup_ui().lock().expect("openwa ui mutex").mode;
+    poll_and_maybe_auto_probe(ui.ctx(), false, cur_mode);
+    let quick = bhojantra_messaging::setup::quick_runtime_status();
+    let (probe, probing, mut show_inline) = {
+        let g = openwa_setup_ui().lock().expect("openwa ui mutex");
+        (g.probe.clone(), g.probing, g.show_inline_setup)
+    };
+
+    glass_card(ui, p, |ui| {
+        ui.horizontal_wrapped(|ui| {
+            ui.label(
+                RichText::new("Auto-Configured Runtime (Node.js · Python · OpenWA)")
+                    .size(14.5)
+                    .strong()
+                    .color(p.ink),
+            );
+            if probing {
+                pill(ui, "Auto-Checking...", PillTone::Info, p);
+            }
+            if let Some(ref pr) = probe {
+                let node_lbl = if pr.node_meets_openwa && pr.bundled_node_used {
+                    format!("Node {} (Bundled)", pr.node.version)
+                } else if pr.node_meets_openwa {
+                    format!("Node {} OK", pr.node.version)
+                } else if pr.node.found {
+                    format!("Node {} (<22.19)", pr.node.version)
+                } else {
+                    "Node Missing".to_owned()
+                };
+                pill(
+                    ui,
+                    &node_lbl,
+                    if pr.node_meets_openwa {
+                        PillTone::Ok
+                    } else if pr.node.found {
+                        PillTone::Warn
+                    } else {
+                        PillTone::Bad
+                    },
+                    p,
+                );
+                let py_lbl = if pr.python.found && pr.bundled_python_used {
+                    format!("Python {} (Bundled)", pr.python.version)
+                } else if pr.python.found {
+                    format!("Python {} OK", pr.python.version)
+                } else {
+                    "Python Missing".to_owned()
+                };
+                pill(
+                    ui,
+                    &py_lbl,
+                    if pr.python.found { PillTone::Ok } else { PillTone::Bad },
+                    p,
+                );
+                pill(
+                    ui,
+                    if pr.bundle_ready || quick.bundle_found { "OpenWA Bundle Ready" } else { "Bundle Missing" },
+                    if pr.bundle_ready || quick.bundle_found { PillTone::Ok } else { PillTone::Warn },
+                    p,
+                );
+                pill(
+                    ui,
+                    if pr.openwa_healthy { "OpenWA :2785 Live" } else { "OpenWA Standby" },
+                    if pr.openwa_healthy { PillTone::Ok } else { PillTone::Warn },
+                    p,
+                );
+            } else {
+                pill(
+                    ui,
+                    if quick.node_found { "Node Bundled" } else { "Node Detecting..." },
+                    if quick.node_found { PillTone::Ok } else { PillTone::Info },
+                    p,
+                );
+                pill(
+                    ui,
+                    if quick.python_found { "Python Bundled" } else { "Python Detecting..." },
+                    if quick.python_found { PillTone::Ok } else { PillTone::Info },
+                    p,
+                );
+            }
+        });
+        ui.add_space(4.0);
+        ui.horizontal_wrapped(|ui| {
+            ui.label(
+                RichText::new("Bundled Node.js and Python auto-load automatically with zero manual setup (OpenWA loopback 127.0.0.1:2785, updates disabled).")
+                    .size(12.2)
+                    .color(p.muted),
+            );
+            if btn_secondary(
+                ui,
+                if show_inline { "Hide Setup Details" } else { "Show Setup Details" },
+                p,
+                26.0,
+            )
+            .clicked()
+            {
+                show_inline = !show_inline;
+                openwa_setup_ui().lock().expect("openwa ui mutex").show_inline_setup = show_inline;
+            }
+        });
+    });
+
+    if show_inline {
+        ui.add_space(8.0);
+        render_openwa_setup_panel(ui, state, p);
+    }
+}
+
+/// Desktop-only pre-planned Python + Node.js / Docker auto-setup panel for OpenWA
+/// (WhatsApp). Auto-probes bundled/system Node.js and Python on first open with zero
+/// manual clicks; strictly excluded from Android builds.
+#[cfg(not(target_os = "android"))]
+pub fn render_openwa_setup_panel(ui: &mut Ui, state: &mut AppState, p: &Palette) {
+    use bhojantra_messaging::setup::{find_openwa_adapter_dir, SetupMode};
+
+    let cur_mode = openwa_setup_ui().lock().expect("openwa ui mutex").mode;
+    poll_and_maybe_auto_probe(ui.ctx(), false, cur_mode);
+
+    let (mode, probe, plan, last_error, mut consent_checked, probing, snap) = {
         let g = openwa_setup_ui().lock().expect("openwa ui mutex");
         (
             g.mode,
@@ -484,6 +654,7 @@ pub fn render_openwa_setup_panel(ui: &mut Ui, state: &mut AppState, p: &Palette)
             g.plan.clone(),
             g.last_error.clone(),
             g.consent_checked,
+            g.probing,
             g.runner.snapshot(),
         )
     };
@@ -495,11 +666,14 @@ pub fn render_openwa_setup_panel(ui: &mut Ui, state: &mut AppState, p: &Palette)
     glass_card(ui, p, |ui| {
         ui.horizontal_wrapped(|ui| {
             ui.label(
-                RichText::new("WhatsApp Auto-Setup (Node.js · OpenWA Desktop)")
+                RichText::new("WhatsApp Auto-Setup (Node.js · Python · OpenWA Desktop)")
                     .size(15.5)
                     .strong()
                     .color(p.ink),
             );
+            if probing {
+                pill(ui, "Auto-Checking...", PillTone::Info, p);
+            }
             if let Some(ref pr) = probe {
                 pill(
                     ui,
@@ -509,13 +683,21 @@ pub fn render_openwa_setup_panel(ui: &mut Ui, state: &mut AppState, p: &Palette)
                 );
                 pill(
                     ui,
-                    if pr.python.found { "Python OK" } else { "Python Missing" },
+                    if pr.python.found && pr.bundled_python_used {
+                        "Python OK (Bundled)"
+                    } else if pr.python.found {
+                        "Python OK"
+                    } else {
+                        "Python Missing"
+                    },
                     if pr.python.found { PillTone::Ok } else { PillTone::Bad },
                     p,
                 );
                 pill(
                     ui,
-                    if pr.node_meets_openwa {
+                    if pr.node_meets_openwa && pr.bundled_node_used {
+                        "Node OK (>=22.19 · Bundled)"
+                    } else if pr.node_meets_openwa {
                         "Node OK (>=22.19)"
                     } else if pr.node.found {
                         "Node Outdated (<22.19)"
@@ -533,8 +715,8 @@ pub fn render_openwa_setup_panel(ui: &mut Ui, state: &mut AppState, p: &Palette)
                 );
                 pill(
                     ui,
-                    if pr.docker.found { "Docker OK" } else { "Docker Optional" },
-                    if pr.docker.found { PillTone::Ok } else { PillTone::Warn },
+                    if pr.bundle_ready { "Bundle Ready" } else if pr.docker.found { "Docker OK" } else { "Docker Optional" },
+                    if pr.bundle_ready || pr.docker.found { PillTone::Ok } else { PillTone::Warn },
                     p,
                 );
                 pill(
@@ -544,13 +726,13 @@ pub fn render_openwa_setup_panel(ui: &mut Ui, state: &mut AppState, p: &Palette)
                     p,
                 );
             } else {
-                pill(ui, "Not Checked Yet", PillTone::Warn, p);
+                pill(ui, "Auto-Probing...", PillTone::Info, p);
             }
         });
         ui.add_space(4.0);
         ui.label(
             RichText::new(
-                "Pre-selected to download/upgrade latest Node.js LTS (>=22.19) for OpenWA (MIT) via Homebrew (macOS) or winget (Windows), bound strictly to 127.0.0.1:2785. Never runs remote curl|sh scripts or bypasses OS password/UAC prompts.",
+                "Auto-loads bundled Node.js & Python immediately on open. If missing or outdated (<22.19), pre-selects latest Node.js LTS via Homebrew (macOS) or winget (Windows), bound strictly to 127.0.0.1:2785.",
             )
             .size(12.2)
             .color(p.muted),
@@ -568,7 +750,7 @@ pub fn render_openwa_setup_panel(ui: &mut Ui, state: &mut AppState, p: &Palette)
             if chip_tab(ui, "Docker", mode == SetupMode::Docker, p).clicked() {
                 new_mode = SetupMode::Docker;
             }
-            if btn_secondary(ui, "Check Environment & Load Plan", p, 30.0).clicked() {
+            if btn_secondary(ui, "Re-check Environment", p, 30.0).clicked() {
                 do_probe = true;
             }
             if btn_secondary(ui, "Copy Adapter Folder", p, 30.0).clicked() {
@@ -576,32 +758,15 @@ pub fn render_openwa_setup_panel(ui: &mut Ui, state: &mut AppState, p: &Palette)
             }
         });
         if new_mode != mode {
-            let mut g = openwa_setup_ui().lock().expect("openwa ui mutex");
-            g.mode = new_mode;
-            g.plan = build_whatsapp_setup_plan(new_mode).ok();
+            {
+                let mut g = openwa_setup_ui().lock().expect("openwa ui mutex");
+                g.mode = new_mode;
+            }
+            poll_and_maybe_auto_probe(ui.ctx(), true, new_mode);
         }
         if do_probe {
-            let res_probe = probe_whatsapp_environment();
-            let res_plan = build_whatsapp_setup_plan(new_mode);
-            let mut g = openwa_setup_ui().lock().expect("openwa ui mutex");
-            match res_probe {
-                Ok(pr) => {
-                    g.probe = Some(pr);
-                    g.last_error.clear();
-                }
-                Err(err) => g.last_error = err,
-            }
-            if let Ok(pl) = res_plan {
-                g.plan = Some(pl);
-            }
-            state.push_toast(
-                if g.probe.is_some() { ToastKind::Success } else { ToastKind::Error },
-                if g.probe.is_some() {
-                    "Environment checked & setup plan updated".to_owned()
-                } else {
-                    g.last_error.clone()
-                },
-            );
+            poll_and_maybe_auto_probe(ui.ctx(), true, new_mode);
+            state.push_toast(ToastKind::Info, "Re-checking Node.js, Python & OpenWA in background...");
         }
         if do_copy_path {
             if let Some(dir) = find_openwa_adapter_dir() {

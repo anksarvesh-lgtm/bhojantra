@@ -48,9 +48,9 @@ pub fn can_edit_menu(role: Role, policy: &RbacPolicy) -> bool {
 
 pub fn requires_daily_2fa(role: Role, policy: &RbacPolicy) -> bool {
     match role {
-        Role::Founder | Role::Owner | Role::Admin | Role::Accountant => true,
+        Role::OrderTaker | Role::Chef => false,
         Role::Manager => policy.manager_requires_2fa,
-        _ => false,
+        _ => true,
     }
 }
 
@@ -101,6 +101,11 @@ mod tests {
         assert_eq!(role_rank(Role::Founder), role_rank(Role::Owner));
         assert!(can_edit_menu(Role::Manager, &pol));
         assert!(requires_daily_2fa(Role::Manager, &pol));
+        assert!(requires_daily_2fa(Role::Biller, &pol));
+        assert!(requires_daily_2fa(Role::Auditor, &pol));
+        assert!(requires_daily_2fa(Role::Employee, &pol));
+        assert!(!requires_daily_2fa(Role::OrderTaker, &pol));
+        assert!(!requires_daily_2fa(Role::Chef, &pol));
 
         // Admin strictly outlet-scoped by default
         let assigned = vec!["out-main".to_owned()];
