@@ -1,6 +1,6 @@
 @echo off
 setlocal
-title BHOJANTRA v1.1.0 - Windows Installer (Agrigence)
+title BHOJANTRA v1.1.1 - Windows Installer (Agrigence)
 color 0F
 
 REM BHOJANTRA Portable ZIP One-Click Installer
@@ -11,7 +11,7 @@ REM   /no-launch   Do not launch BHOJANTRA automatically when finished
 REM   /no-splash   Run in console-only mode (skip graphical logo splash)
 REM   /help        Show usage information
 
-set "APP_VER=1.1.0"
+set "APP_VER=1.1.1"
 set "SRC=%~dp0"
 if "%SRC:~-1%"=="\" set "SRC=%SRC:~0,-1%"
 set "INSTALL_DIR=%LOCALAPPDATA%\Programs\BHOJANTRA"

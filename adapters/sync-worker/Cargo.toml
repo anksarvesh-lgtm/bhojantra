@@ -1,0 +1,36 @@
+[package]
+name = "bhojantra-sync-worker"
+version = "1.1.0"
+edition = "2024"
+license = "LicenseRef-Proprietary"
+publish = false
+description = "Reusable pure-Rust Cloudflare Workers sync backend (workers-rs + D1 + private R2 + Durable Object SQLite WebSocket Hibernation + Firebase Auth + Turnstile + Brevo)"
+
+[workspace]
+resolver = "2"
+members = [".", "cli"]
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+sha2 = "0.10"
+hmac = "0.12"
+subtle = "2"
+hex = "0.4"
+data-encoding = "2"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+worker = { version = "0.10", features = ["d1"] }
+getrandom = { version = "0.3", features = ["wasm_js"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1

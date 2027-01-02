@@ -1,0 +1,24 @@
+// Example client configuration for BHOJANTRA reusable Cloudflare sync backend.
+// Copy this folder to clients/<slug>/ (gitignored) and replace every REPLACE_* value.
+// Zero secrets belong in this file — place secrets strictly in clients/<slug>/secrets.env.
+{
+  "slug": "example-cafe",
+  "env": "staging", // "staging" allows workers.dev; "production" REQUIRES customDomain
+  "cloudflareAccountId": "REPLACE_CLOUDFLARE_ACCOUNT_ID",
+  "firebaseProjectId": "REPLACE_FIREBASE_PROJECT_ID",
+  "firebaseAuthDomain": "auth.example-cafe.com",
+  "customDomain": null, // Required for env="production", e.g. "api.example-cafe.com"
+  "websiteOrigins": [
+    "https://order.example-cafe.com"
+  ],
+  "turnstileHostnames": [
+    "order.example-cafe.com"
+  ],
+  "turnstileSitekey": null, // Leave null to auto-create managed widget on setup --apply
+  "revocationCacheTtlSecs": 30,
+  "stagingTestAccountAllowlist": [
+    "stg-admin@example-cafe.internal"
+  ],
+  "brevoSenderEmail": "orders@example-cafe.com",
+  "brevoSenderName": "Example Cafe"
+}

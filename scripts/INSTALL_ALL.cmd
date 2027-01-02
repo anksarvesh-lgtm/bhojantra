@@ -1,6 +1,6 @@
 @echo off
 setlocal
-title BHOJANTRA v1.1.0 - All-In-One Bundle Installer (Agrigence)
+title BHOJANTRA v1.1.1 - All-In-One Bundle Installer (Agrigence)
 color 0F
 
 REM BHOJANTRA - Offline All-In-One Windows Bundle Installer
@@ -14,7 +14,7 @@ REM   /no-launch      Do not launch BHOJANTRA automatically when finished
 REM   /no-splash      Run in console-only mode (skip graphical logo splash)
 REM   /help           Show usage information
 
-set "APP_VER=1.1.0"
+set "APP_VER=1.1.1"
 set "SRC=%~dp0"
 if "%SRC:~-1%"=="\" set "SRC=%SRC:~0,-1%"
 set "DEST=%USERPROFILE%\BHOJANTRA"

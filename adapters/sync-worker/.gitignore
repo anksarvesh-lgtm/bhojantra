@@ -1,0 +1,17 @@
+# Build outputs
+/target/
+/build/
+/node_modules/
+
+# Generated per-client Wrangler configs (never commit account/DB IDs)
+wrangler.*.generated.jsonc
+wrangler.generated.jsonc
+
+# Per-client configs, secrets & exports (only clients/example/ is tracked)
+/clients/*
+!/clients/example/
+/exports/
+.dev.vars
+*.env
+!*.env.example
+.wrangler/

@@ -6,7 +6,7 @@ on:
       tag:
         description: "Existing GitHub release tag to upload Windows artifacts to"
         required: true
-        default: "v1.1.0"
+        default: "v1.1.1"
   push:
     tags:
       - "v*"
@@ -41,13 +41,13 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           $Stage = "build\openwa-stage-win"
-          $Bundle = "dist\BHOJANTRA-1.1.0-windows-x64\openwa-bundle"
+          $Bundle = "dist\BHOJANTRA-1.1.1-windows-x64\openwa-bundle"
           $NodeVer = "v22.24.0"
           $PyTag = "20261215"
           $PyFile = "cpython-3.12.16+$PyTag-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
           $OpenWaCommit = "8c20217a7004604c5f62600e4633b5be823f84f5"
 
-          Remove-Item -Recurse -Force $Stage, "dist\BHOJANTRA-1.1.0-windows-x64" -ErrorAction SilentlyContinue
+          Remove-Item -Recurse -Force $Stage, "dist\BHOJANTRA-1.1.1-windows-x64" -ErrorAction SilentlyContinue
           New-Item -ItemType Directory -Force -Path $Stage, $Bundle | Out-Null
 
           # 1) Download & SHA-256 verify Node 22 LTS win-x64 (exact match to macOS bundle)
@@ -102,7 +102,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
-          $stage = "dist\BHOJANTRA-1.1.0-windows-x64"
+          $stage = "dist\BHOJANTRA-1.1.1-windows-x64"
           New-Item -ItemType Directory -Force -Path $stage | Out-Null
           Copy-Item "target\release\bhojantra-windows.exe" "$stage\BHOJANTRA.exe"
           Copy-Item "target\release\bhojantra-server.exe" "$stage\bhojantra-server.exe"
@@ -139,12 +139,12 @@ jobs:
           }
 
           # Use Windows bsdtar for fast, long-path-safe ZIP creation over node_modules
-          Remove-Item -Force "dist\BHOJANTRA-1.1.0-windows-x64.zip" -ErrorAction SilentlyContinue
-          tar.exe -a -cf "dist\BHOJANTRA-1.1.0-windows-x64.zip" -C "dist" "BHOJANTRA-1.1.0-windows-x64"
-          Copy-Item "target\release\bhojantra-windows.exe" "dist\BHOJANTRA-1.1.0-windows-x64.exe" -Force
+          Remove-Item -Force "dist\BHOJANTRA-1.1.1-windows-x64.zip" -ErrorAction SilentlyContinue
+          tar.exe -a -cf "dist\BHOJANTRA-1.1.1-windows-x64.zip" -C "dist" "BHOJANTRA-1.1.1-windows-x64"
+          Copy-Item "target\release\bhojantra-windows.exe" "dist\BHOJANTRA-1.1.1-windows-x64.exe" -Force
           Get-ChildItem dist\ | Format-Table Name, Length
 
-      - name: Build single-file Windows installer (BHOJANTRA-Setup-1.1.0-x64.exe)
+      - name: Build single-file Windows installer (BHOJANTRA-Setup-1.1.1-x64.exe)
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
@@ -156,9 +156,9 @@ jobs:
           if (-not (Test-Path $Iscc)) {
             throw "ISCC.exe not found at $Iscc"
           }
-          $SourceAbs = (Resolve-Path "dist\BHOJANTRA-1.1.0-windows-x64").Path
+          $SourceAbs = (Resolve-Path "dist\BHOJANTRA-1.1.1-windows-x64").Path
           $OutAbs = (Resolve-Path "dist").Path
-          & $Iscc "/DAppVersion=1.1.0" "/DSourceDir=$SourceAbs" "/DOutputDir=$OutAbs" "apps\windows\installer.iss"
+          & $Iscc "/DAppVersion=1.1.1" "/DSourceDir=$SourceAbs" "/DOutputDir=$OutAbs" "apps\windows\installer.iss"
           if ($LASTEXITCODE -ne 0) { throw "ISCC failed ($LASTEXITCODE)" }
           Get-ChildItem dist\BHOJANTRA-Setup-*.exe | Format-Table Name, Length
 
@@ -179,8 +179,8 @@ jobs:
           [IO.File]::WriteAllBytes($PfxPath, [Convert]::FromBase64String($env:WIN_CERT_PFX_BASE64))
           try {
             $Targets = @(
-              "dist\BHOJANTRA-Setup-1.1.0-x64.exe",
-              "dist\BHOJANTRA-1.1.0-windows-x64.exe"
+              "dist\BHOJANTRA-Setup-1.1.1-x64.exe",
+              "dist\BHOJANTRA-1.1.1-windows-x64.exe"
             )
             foreach ($t in $Targets) {
               if (Test-Path $t) {
@@ -196,17 +196,17 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
-          & "scripts\build_windows_all_in_one_bundle.ps1" -AppVersion "1.1.0"
+          & "scripts\build_windows_all_in_one_bundle.ps1" -AppVersion "1.1.1"
 
       - name: Generate SHA-256 checksums
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
           $files = @(
-            "dist\BHOJANTRA-Setup-1.1.0-x64.exe",
-            "dist\BHOJANTRA-1.1.0-windows-x64.zip",
-            "dist\BHOJANTRA-1.1.0-windows-x64.exe",
-            "dist\BHOJANTRA-All-In-One-Bundle-1.1.0-windows-x64.zip"
+            "dist\BHOJANTRA-Setup-1.1.1-x64.exe",
+            "dist\BHOJANTRA-1.1.1-windows-x64.zip",
+            "dist\BHOJANTRA-1.1.1-windows-x64.exe",
+            "dist\BHOJANTRA-All-In-One-Bundle-1.1.1-windows-x64.zip"
           )
           $lines = foreach ($f in $files) {
             if (Test-Path $f) {
@@ -227,4 +227,4 @@ jobs:
           if (-not (gh release view $tag 2>$null)) {
             gh release create $tag --title "BHOJANTRA $tag" --notes "Native builds for macOS, Windows, and Android."
           }
-          gh release upload $tag "dist\BHOJANTRA-Setup-1.1.0-x64.exe" "dist\BHOJANTRA-1.1.0-windows-x64.zip" "dist\BHOJANTRA-1.1.0-windows-x64.exe" "dist\BHOJANTRA-All-In-One-Bundle-1.1.0-windows-x64.zip" "dist\SHA256SUMS-windows.txt" --clobber
+          gh release upload $tag "dist\BHOJANTRA-Setup-1.1.1-x64.exe" "dist\BHOJANTRA-1.1.1-windows-x64.zip" "dist\BHOJANTRA-1.1.1-windows-x64.exe" "dist\BHOJANTRA-All-In-One-Bundle-1.1.1-windows-x64.zip" "dist\SHA256SUMS-windows.txt" --clobber

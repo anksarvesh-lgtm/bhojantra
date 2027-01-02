@@ -1,10 +1,10 @@
 # Builds the Windows All-In-One Bundle (Setup .exe + Portable Suite + All Source Code + CMD installer)
-# Output: dist\BHOJANTRA-All-In-One-Bundle-1.1.0-windows-x64.zip
+# Output: dist\BHOJANTRA-All-In-One-Bundle-1.1.1-windows-x64.zip
 #
 # Uses robocopy + Windows bsdtar (long-path safe over node_modules).
 
 param(
-    [string]$AppVersion = "1.1.0",
+    [string]$AppVersion = "1.1.1",
     [string]$RepoRoot = (Resolve-Path "$PSScriptRoot\..").Path,
     [string]$PortableDir = "",
     [string]$SetupExe = "",

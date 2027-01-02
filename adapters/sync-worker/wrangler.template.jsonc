@@ -1,0 +1,103 @@
+// Template for generating per-client `wrangler.<slug>.generated.jsonc` via `bhojantra-sync-cli`.
+// Never commit generated client configs containing real account/database IDs.
+//
+// Required secrets (uploaded via stdin by `bhojantra-sync-cli setup <slug> --apply`):
+//   FIREBASE_SERVICE_ACCOUNT_JSON  (REQUIRED: least-privilege Firebase service account JSON)
+//   TURNSTILE_SECRET               (auto-created or supplied; fail-closed siteverify)
+//   R2_SIGNING_KEY                 (>=32 random chars for 10-min private R2 download HMACs)
+//   WS_TICKET_SIGNING_KEY          (>=32 random chars for 30s single-use WS tickets)
+//   BREVO_API_KEY                  (optional until email dispatch enabled)
+//   BREVO_REPLY_TO_EMAIL           (monitored reply-to mailbox)
+//   BREVO_ORDER_TEMPLATE_ID        (numeric Brevo template ID)
+//   BREVO_WEBHOOK_SECRET           (optional HMAC secret for delivery webhooks)
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bhojantra-sync-REPLACE_SLUG",
+  "account_id": "REPLACE_ACCOUNT_ID",
+  "main": "build/worker/shim.mjs",
+  "compatibility_date": "2027-01-02",
+  "workers_dev": false,
+  "routes": [
+    {
+      "pattern": "REPLACE_CUSTOM_DOMAIN",
+      "custom_domain": true
+    }
+  ],
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.2
+    }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "bhojantra-db-REPLACE_SLUG",
+      "database_id": "REPLACE_D1_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "FILES",
+      "bucket_name": "bhojantra-files-REPLACE_SLUG"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "SYNC_HUB",
+        "class_name": "SyncHubDO"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["SyncHubDO"]
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "PUBLIC_ORDER_LIMITER",
+      "namespace_id": "1001",
+      "simple": { "limit": 10, "period": 60 }
+    },
+    {
+      "name": "PUBLIC_STATUS_LIMITER",
+      "namespace_id": "1002",
+      "simple": { "limit": 60, "period": 60 }
+    },
+    {
+      "name": "SYNC_WRITE_LIMITER",
+      "namespace_id": "1003",
+      "simple": { "limit": 120, "period": 60 }
+    }
+  ],
+  "vars": {
+    "ENVIRONMENT": "production",
+    "CLIENT_SLUG": "REPLACE_SLUG",
+    "FIREBASE_PROJECT_ID": "REPLACE_FIREBASE_PROJECT_ID",
+    "FIREBASE_AUTH_DOMAIN": "",
+    "WEBSITE_ORIGINS": "REPLACE_WEBSITE_ORIGIN",
+    "TURNSTILE_HOSTNAMES": "REPLACE_WEBSITE_HOST",
+    "REVOCATION_CACHE_TTL_SECS": "30",
+    "STAGING_TEST_ACCOUNT_ALLOWLIST": "",
+    "ORDER_BASE_URL": "REPLACE_WEBSITE_ORIGIN",
+    "BREVO_SENDER_EMAIL": "orders@REPLACE_DOMAIN",
+    "BREVO_SENDER_NAME": "BHOJANTRA"
+  },
+  "triggers": {
+    // Every 1 min: Brevo email_jobs retry sweep. Nightly 21:30 UTC (03:00 IST): backup metadata sweep.
+    "crons": ["* * * * *", "30 21 * * *"]
+  },
+  "build": {
+    "command": "worker-build --release"
+  }
+}

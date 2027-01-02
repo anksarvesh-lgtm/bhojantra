@@ -2,6 +2,7 @@
 //! or secret data) so every operational workflow is interactive on first launch.
 
 use crate::brand;
+#[cfg(test)]
 use crate::math::recalc_line;
 use crate::models::*;
 use crate::ops_models::*;
@@ -35,7 +36,7 @@ pub fn settings() -> AppSettings {
         totp_verified: false,
         active_lang: "en".into(),
         rtl_enabled: false,
-        demo_mode: true,
+        demo_mode: false,
         reduced_motion: false,
         glass_intensity: 0.78,
         default_tax: TaxRule::default(),
@@ -121,6 +122,7 @@ pub fn outlets() -> Vec<Outlet> {
     ]
 }
 
+#[cfg(test)]
 pub fn pickup_points() -> Vec<PickupPoint> {
     vec![
         PickupPoint { id: 1, outlet_id: "out-main".into(), name: "Front Express Window".into(), address: "100 Main Rd, Gate A".into(), phone: "+1 555 014 8210".into(), active: true },
@@ -167,15 +169,16 @@ pub fn products() -> Vec<Product> {
 
 pub fn tables() -> Vec<ServiceTable> {
     vec![
-        ServiceTable { id: 1, outlet_id: "out-main".into(), title: "T-01 Patio".into(), seats: 4, active: true, is_booked: true, seating_pin: Some("482915".into()), qr_token: "QR-T01-9F2A".into(), started_label: Some("14 min".into()), failed_attempts: 0, locked: false },
-        ServiceTable { id: 2, outlet_id: "out-main".into(), title: "T-02 Window".into(), seats: 2, active: true, is_booked: true, seating_pin: Some("739204".into()), qr_token: "QR-T02-3B7D".into(), started_label: Some("31 min".into()), failed_attempts: 1, locked: false },
+        ServiceTable { id: 1, outlet_id: "out-main".into(), title: "T-01 Patio".into(), seats: 4, active: true, is_booked: false, seating_pin: None, qr_token: "QR-T01-9F2A".into(), started_label: None, failed_attempts: 0, locked: false },
+        ServiceTable { id: 2, outlet_id: "out-main".into(), title: "T-02 Window".into(), seats: 2, active: true, is_booked: false, seating_pin: None, qr_token: "QR-T02-3B7D".into(), started_label: None, failed_attempts: 0, locked: false },
         ServiceTable { id: 3, outlet_id: "out-main".into(), title: "T-03 Center".into(), seats: 6, active: true, is_booked: false, seating_pin: None, qr_token: "QR-T03-8E1C".into(), started_label: None, failed_attempts: 0, locked: false },
-        ServiceTable { id: 4, outlet_id: "out-main".into(), title: "T-04 Booth".into(), seats: 4, active: true, is_booked: true, seating_pin: Some("604821".into()), qr_token: "QR-T04-5C9A".into(), started_label: Some("8 min".into()), failed_attempts: 0, locked: false },
+        ServiceTable { id: 4, outlet_id: "out-main".into(), title: "T-04 Booth".into(), seats: 4, active: true, is_booked: false, seating_pin: None, qr_token: "QR-T04-5C9A".into(), started_label: None, failed_attempts: 0, locked: false },
         ServiceTable { id: 5, outlet_id: "out-north".into(), title: "N-01 Terrace".into(), seats: 4, active: true, is_booked: false, seating_pin: None, qr_token: "QR-N01-1A4E".into(), started_label: None, failed_attempts: 0, locked: false },
-        ServiceTable { id: 6, outlet_id: "out-west".into(), title: "W-01 Bar High".into(), seats: 2, active: true, is_booked: true, seating_pin: Some("915382".into()), qr_token: "QR-W01-7D2B".into(), started_label: Some("19 min".into()), failed_attempts: 0, locked: false },
+        ServiceTable { id: 6, outlet_id: "out-west".into(), title: "W-01 Bar High".into(), seats: 2, active: true, is_booked: false, seating_pin: None, qr_token: "QR-W01-7D2B".into(), started_label: None, failed_attempts: 0, locked: false },
     ]
 }
 
+#[cfg(test)]
 pub fn guest_rooms() -> Vec<GuestRoom> {
     vec![
         GuestRoom { id: 1, outlet_id: "out-main".into(), name: "Suite 201 — Royal Dining".into(), room_type: "Private Suite".into(), capacity: 4, rate_per_slot: 140.0, slots: vec!["12:00–15:00".into(), "18:00–21:00".into(), "21:30–23:30".into()], active: true },
@@ -203,6 +206,7 @@ pub fn reservation_statuses() -> Vec<ReservationStatusDef> {
     ]
 }
 
+#[cfg(test)]
 pub fn reservations() -> Vec<RoomReservation> {
     vec![
         RoomReservation { id: 1, outlet_id: "out-main".into(), tracking: "RES-4021".into(), room_name: "Suite 201 — Royal Dining".into(), guest_name: "Maya Patel".into(), guest_phone: "+1 555 201 9912".into(), slot_label: "18:00–21:00".into(), source: "Direct Phone".into(), status: "Checked In".into(), checked_in: true, deposit: 50.0, balance: 90.0 },
@@ -211,6 +215,7 @@ pub fn reservations() -> Vec<RoomReservation> {
     ]
 }
 
+#[cfg(test)]
 pub fn coupons() -> Vec<Coupon> {
     vec![
         Coupon { code: "WELCOME10".into(), pct_off: 10.0, max_discount: 10.0, min_order: 20.0, active: true },
@@ -218,6 +223,7 @@ pub fn coupons() -> Vec<Coupon> {
     ]
 }
 
+#[cfg(test)]
 pub fn customers() -> Vec<Customer> {
     vec![
         Customer { id: 1, name: "Walk-in Guest".into(), phone: "-".into(), email: "-".into(), visits: 142, total_spent: 4210.0, credit_balance: 0.0 },
@@ -236,6 +242,7 @@ pub fn expense_types() -> Vec<ExpenseType> {
     ]
 }
 
+#[cfg(test)]
 fn make_line(id: u64, prod: &Product, qty: i32, ready: bool, note: &str) -> CartLine {
     let mut l = CartLine {
         line_id: id,
@@ -259,6 +266,7 @@ fn make_line(id: u64, prod: &Product, qty: i32, ready: bool, note: &str) -> Cart
     l
 }
 
+#[cfg(test)]
 pub fn orders(prods: &[Product]) -> Vec<OrderRecord> {
     let tax = TaxRule::default();
     vec![
@@ -330,6 +338,7 @@ pub fn orders(prods: &[Product]) -> Vec<OrderRecord> {
     ]
 }
 
+#[cfg(test)]
 pub fn cashbook() -> CashBookState {
     CashBookState {
         is_open: true,
@@ -353,6 +362,7 @@ pub fn cashbook() -> CashBookState {
     }
 }
 
+#[cfg(test)]
 pub fn ingredients() -> Vec<Ingredient> {
     vec![
         Ingredient { id: 1, outlet_id: "out-main".into(), name: "Arabica Espresso Beans".into(), unit: "kg".into(), stock_qty: 2.4, alert_qty: 4.0, unit_cost: 18.5, expiry_date: "2027-03-15".into(), batch_no: "B-904".into() },
@@ -363,6 +373,7 @@ pub fn ingredients() -> Vec<Ingredient> {
     ]
 }
 
+#[cfg(test)]
 pub fn suppliers() -> Vec<Supplier> {
     vec![
         Supplier { id: 1, name: "Highland Roasters".into(), contact: "N. Verma".into(), phone: "+1 555 771 0011".into(), email: "orders@highlandroast.example".into(), gstin: "09SUPPL1001A1Z1".into(), payment_terms: "Net 15".into(), payable_balance: 480.0 },
@@ -371,6 +382,7 @@ pub fn suppliers() -> Vec<Supplier> {
     ]
 }
 
+#[cfg(test)]
 pub fn stock_movements() -> Vec<StockMovement> {
     vec![
         StockMovement { id: 1, outlet_id: "out-main".into(), ingredient: "Arabica Espresso Beans".into(), kind: StockMoveKind::SaleConsume, qty_delta: -0.8, unit: "kg".into(), reason: "Morning rush POS sales".into(), actor: "System".into(), time: "11:10".into() },
@@ -378,6 +390,7 @@ pub fn stock_movements() -> Vec<StockMovement> {
     ]
 }
 
+#[cfg(test)]
 pub fn stock_transfers() -> Vec<StockTransfer> {
     vec![
         StockTransfer { id: 1, code: "TRF-301".into(), from_outlet: "BJ-02 North".into(), to_outlet: "BJ-01 Main".into(), ingredient: "Arabica Espresso Beans".into(), qty: 3.0, unit: "kg".into(), status: TransferStatus::Pending, requested_by: "Alex Morgan".into(), updated_at: "14:00".into() },
@@ -385,6 +398,7 @@ pub fn stock_transfers() -> Vec<StockTransfer> {
     ]
 }
 
+#[cfg(test)]
 pub fn purchase_orders() -> Vec<PurchaseOrder> {
     vec![
         PurchaseOrder { id: 1, po_number: "PO-2026-45".into(), outlet_id: "out-main".into(), supplier_name: "Highland Roasters".into(), item_summary: "12 kg Espresso Beans".into(), total_amount: 222.0, received: false, date: "2026-12-30".into() },
@@ -392,6 +406,7 @@ pub fn purchase_orders() -> Vec<PurchaseOrder> {
     ]
 }
 
+#[cfg(test)]
 pub fn ledger() -> Vec<LedgerEntry> {
     vec![
         LedgerEntry { id: 1, outlet_id: "out-main".into(), date: "2026-12-30".into(), account: "4000 POS Sales".into(), description: "Daily settled orders (Cash/UPI/Card)".into(), debit: 0.0, credit: 2420.90, locked: false },
@@ -401,6 +416,7 @@ pub fn ledger() -> Vec<LedgerEntry> {
     ]
 }
 
+#[cfg(test)]
 pub fn budgets() -> Vec<BudgetLine> {
     vec![
         BudgetLine { id: 1, outlet_id: "out-main".into(), category: "Ingredients & COGS".into(), monthly_budget: 6500.0, actual_spent: 5420.0 },
@@ -409,6 +425,7 @@ pub fn budgets() -> Vec<BudgetLine> {
     ]
 }
 
+#[cfg(test)]
 pub fn party_invoices() -> Vec<PartyInvoice> {
     vec![
         PartyInvoice { id: 1, outlet_id: "out-main".into(), party_name: "Highland Roasters".into(), invoice_no: "INV-HR-902".into(), is_payable: true, due_date: "2027-01-05".into(), amount: 480.0, settled: false },
@@ -417,6 +434,7 @@ pub fn party_invoices() -> Vec<PartyInvoice> {
     ]
 }
 
+#[cfg(test)]
 pub fn franchise_partners() -> Vec<FranchisePartner> {
     vec![
         FranchisePartner { id: 1, name: "A. Kapoor".into(), company: "North Park Foods LLP".into(), city: "North Park".into(), phone: "+1 555 312 9001".into(), email: "north@foods.example".into(), outlets_count: 1 },
@@ -424,6 +442,7 @@ pub fn franchise_partners() -> Vec<FranchisePartner> {
     ]
 }
 
+#[cfg(test)]
 pub fn franchise_agreements() -> Vec<FranchiseAgreement> {
     vec![
         FranchiseAgreement { id: 1, partner_name: "North Park Foods LLP".into(), outlet_code: "BJ-02".into(), royalty_pct: 6.0, start_date: "2024-02-01".into(), end_date: "2027-01-25".into(), days_until_expiry: 26, status: "Expiring Soon".into() },
@@ -431,6 +450,7 @@ pub fn franchise_agreements() -> Vec<FranchiseAgreement> {
     ]
 }
 
+#[cfg(test)]
 pub fn franchise_leads() -> Vec<FranchiseLead> {
     vec![
         FranchiseLead { id: 1, applicant: "S. Banerjee".into(), city: "Eastport".into(), budget: "₹10L".into(), phone: "+91 98765 01091".into(), stage: "Qualified".into() },
@@ -438,6 +458,7 @@ pub fn franchise_leads() -> Vec<FranchiseLead> {
     ]
 }
 
+#[cfg(test)]
 pub fn royalty_runs() -> Vec<RoyaltyRun> {
     vec![
         RoyaltyRun { id: 1, period: "2026-12".into(), outlet_code: "BJ-02".into(), partner_name: "North Park Foods LLP".into(), gross_sales: 18400.0, royalty_pct: 6.0, royalty_due: 1104.0, settled: false },
@@ -445,6 +466,7 @@ pub fn royalty_runs() -> Vec<RoyaltyRun> {
     ]
 }
 
+#[cfg(test)]
 pub fn employees() -> Vec<EmployeeRecord> {
     vec![
         EmployeeRecord { id: 1, emp_code: "EMP-101".into(), outlet_id: "out-main".into(), name: "Alex Morgan".into(), email: "owner@bhojantra.local".into(), role: Role::Founder, pin: "741852".into(), shift_name: "All-Day".into(), monthly_salary: 0.0, overtime_hourly: 0.0, annual_leave_cap: 24, leaves_used: 2, active: true, face_consent: true, biometric_revoked: false, onboarding_status: "Approved".into() },
@@ -463,6 +485,7 @@ pub fn shift_rules() -> Vec<ShiftRule> {
     ]
 }
 
+#[cfg(test)]
 pub fn attendance_logs() -> Vec<AttendanceRecord> {
     vec![
         AttendanceRecord { id: 1, outlet_id: "out-main".into(), emp_code: "EMP-102".into(), employee_name: "Samira Shah".into(), date: "2026-12-30".into(), check_in: "07:56".into(), check_out: None, method: "Outlet QR".into(), distance_m: 18.4, geofence_ok: true, late: false, correction_note: None },
@@ -470,12 +493,14 @@ pub fn attendance_logs() -> Vec<AttendanceRecord> {
     ]
 }
 
+#[cfg(test)]
 pub fn staff_warnings() -> Vec<StaffWarning> {
     vec![
         StaffWarning { id: 1, outlet_id: "out-main".into(), employee_name: "Sora Tanaka".into(), severity: "Notice".into(), reason: "Late check-in (2nd this month)".into(), issued_by: "Samira Shah".into(), date: "2026-12-28".into() },
     ]
 }
 
+#[cfg(test)]
 pub fn payroll_runs() -> Vec<PayrollRun> {
     vec![PayrollRun {
         id: 1,
@@ -492,6 +517,7 @@ pub fn payroll_runs() -> Vec<PayrollRun> {
     }]
 }
 
+#[cfg(test)]
 pub fn onboarding_drafts() -> Vec<OnboardingDraft> {
     vec![OnboardingDraft {
         id: 1,
@@ -509,6 +535,7 @@ pub fn onboarding_drafts() -> Vec<OnboardingDraft> {
     }]
 }
 
+#[cfg(test)]
 pub fn trusted_devices() -> Vec<TrustedDevice> {
     vec![
         TrustedDevice { id: "dev-mac-01".into(), name: "Main Counter Mac".into(), platform: "macOS".into(), owner_name: "Alex Morgan".into(), outlet_id: "out-main".into(), last_seen: "Just now".into(), revoked: false },
@@ -525,6 +552,7 @@ pub fn task_templates() -> Vec<TaskTemplate> {
     ]
 }
 
+#[cfg(test)]
 pub fn tasks() -> Vec<StaffTask> {
     vec![
         StaffTask { id: 1, outlet_id: "out-main".into(), title: "Sanitize espresso bar & steam wands".into(), due: "16:30".into(), category: "Hygiene".into(), assigned_role: "Chef (KDS)".into(), completed: true },
@@ -533,12 +561,14 @@ pub fn tasks() -> Vec<StaffTask> {
     ]
 }
 
+#[cfg(test)]
 pub fn leaves() -> Vec<LeaveRequest> {
     vec![
         LeaveRequest { id: 1, outlet_id: "out-main".into(), employee_name: "Marcus Bell".into(), from_date: "2027-01-04".into(), to_date: "2027-01-05".into(), days: 2, leave_type: "Personal".into(), reason: "Family event".into(), status: ApprovalStatus::Pending },
     ]
 }
 
+#[cfg(test)]
 pub fn approvals() -> Vec<ApprovalItem> {
     vec![
         ApprovalItem { id: 1, outlet_id: "out-main".into(), kind: ApprovalKind::CashExpense, reference: "CASH-3".into(), requested_by: "Samira Shah".into(), summary: "Packaging restock ₹285.00".into(), status: ApprovalStatus::Pending, decided_by: None, time: "14:25".into() },
@@ -547,6 +577,7 @@ pub fn approvals() -> Vec<ApprovalItem> {
     ]
 }
 
+#[cfg(test)]
 pub fn audit_logs() -> Vec<AuditLogEntry> {
     vec![
         AuditLogEntry { id: 1, outlet_id: "out-main".into(), actor: "Alex Morgan".into(), role: "FOUNDER".into(), action: "DAY_OPEN".into(), target: "REG-01".into(), detail: "Opened register with ₹250.00 float".into(), time: "08:05".into() },
@@ -554,12 +585,14 @@ pub fn audit_logs() -> Vec<AuditLogEntry> {
     ]
 }
 
+#[cfg(test)]
 pub fn qr_events() -> Vec<QrSecurityEvent> {
     vec![
         QrSecurityEvent { id: 1, outlet_id: "out-main".into(), target: "T-02 Window".into(), event: "1 invalid PIN attempt".into(), actor: "Guest".into(), time: "16:40".into() },
     ]
 }
 
+#[cfg(test)]
 pub fn stock_alerts() -> Vec<StockAlert> {
     vec![
         StockAlert { id: 1, outlet_id: "out-main".into(), ingredient: "Arabica Espresso Beans".into(), current_qty: "2.4 kg".into(), alert_qty: "4.0 kg".into(), status: "Low Stock" },
@@ -572,24 +605,15 @@ pub fn comms() -> CommsConfig {
     CommsConfig {
         email_provider: "Brevo".into(),
         email_from: brand::DEFAULT_NOREPLY_EMAIL.into(),
-        email_enabled: true,
+        email_enabled: false,
         sms_provider: "Twilio".into(),
-        sms_enabled: true,
+        sms_enabled: false,
         whatsapp_enabled: true,
-        whatsapp_sender: "+91 98765 43210".into(),
+        whatsapp_sender: String::new(),
         openwa_url: "http://127.0.0.1:2785".into(),
         openwa_session_id: "pos-whatsapp".into(),
         openwa_mode: "dry_run".into(),
-        openwa_accounts: vec![WhatsAppAccount {
-            id: "pos-whatsapp".into(),
-            session_name: "pos-whatsapp".into(),
-            display_label: "Campus wali coffee Main".into(),
-            phone_number: "+91 98765 43210".into(),
-            outlet_id: "out-main".into(),
-            status: "pending_pair".into(),
-            pairing_code: None,
-            is_default: true,
-        }],
+        openwa_accounts: Vec::new(),
         draft_wa_label: String::new(),
         draft_wa_session: String::new(),
         draft_wa_phone: String::new(),
@@ -600,12 +624,12 @@ pub fn comms() -> CommsConfig {
         erpnext_url: "http://127.0.0.1:8002".into(),
         erpnext_company: "BHOJANTRA".into(),
         erpnext_cost_center: "Main - BJ".into(),
-        razorpay_enabled: true,
-        razorpay_key_id: "rzp_test_demo_key".into(),
-        razorpay_webhook_configured: true,
-        sheets_sync_enabled: true,
-        sheets_target_name: "BHOJANTRA_Daily_Sales_2026".into(),
-        sheets_last_sync: "2026-12-30 16:45".into(),
+        razorpay_enabled: false,
+        razorpay_key_id: String::new(),
+        razorpay_webhook_configured: false,
+        sheets_sync_enabled: false,
+        sheets_target_name: String::new(),
+        sheets_last_sync: String::new(),
         firebase_auth_enabled: true,
     }
 }
@@ -618,6 +642,7 @@ pub fn message_templates() -> Vec<MessageTemplate> {
     ]
 }
 
+#[cfg(test)]
 pub fn outbox() -> Vec<OutboxMessage> {
     vec![
         OutboxMessage { id: 1, channel: "Email (Brevo)".into(), recipient: "elena@example.com".into(), subject: "Receipt ORD-1041".into(), status: "Queued".into(), time: "17:10".into() },
@@ -633,6 +658,7 @@ pub fn languages() -> Vec<LanguagePack> {
     ]
 }
 
+#[cfg(test)]
 pub fn notifications() -> Vec<NotificationItem> {
     vec![
         NotificationItem { id: 1, outlet_id: "out-main".into(), title: "Low Stock Alert".into(), body: "Arabica Espresso Beans at 2.4 kg (threshold 4.0 kg)".into(), unread: true, time: "16:40".into() },
@@ -641,6 +667,7 @@ pub fn notifications() -> Vec<NotificationItem> {
     ]
 }
 
+#[cfg(test)]
 pub fn backups() -> Vec<BackupRecord> {
     vec![
         BackupRecord { name: "snapshot-2026-12-30-1600.json".into(), kind: "Edge Snapshot".into(), size: "42 KB".into(), created_at: "2026-12-30 16:00".into() },

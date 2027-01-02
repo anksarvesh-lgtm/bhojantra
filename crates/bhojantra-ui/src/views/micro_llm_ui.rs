@@ -38,9 +38,9 @@ fn chat_log() -> &'static Mutex<Vec<ChatMessage>> {
     LOG.get_or_init(|| {
         let auto_lbl = loaded_model_label();
         let intro = if let Some(ml) = auto_lbl {
-            format!("Namaste! I am the Campus Wali Coffee offline assistant (Local AI loaded: {ml}). Ask me about menu & prices, sold-out items, online/pending orders, draft bills, kitchen ready tickets, today's sales, branch GPS range, or track an order (e.g. ORD-1041 or 10-digit mobile).")
+            format!("Namaste! I am the Campus Wali Coffee offline assistant (Local AI loaded: {ml}). Ask me about menu & prices, sold-out items, online/pending orders, draft bills, kitchen ready tickets, today's sales, branch GPS range, or track an order (e.g. ORD-1001 or 10-digit mobile).")
         } else {
-            "Namaste! I am the Campus Wali Coffee offline assistant. Ask me about menu & prices, sold-out items, online/pending orders, draft bills, kitchen ready tickets, today's sales, branch GPS range, or track an order (e.g. ORD-1041 or 10-digit mobile). Load a llama2.c .bin model below to enable on-device micro-llm generation.".to_owned()
+            "Namaste! I am the Campus Wali Coffee offline assistant. Ask me about menu & prices, sold-out items, online/pending orders, draft bills, kitchen ready tickets, today's sales, branch GPS range, or track an order (e.g. ORD-1001 or 10-digit mobile). Load a llama2.c .bin model below to enable on-device micro-llm generation.".to_owned()
         };
         Mutex::new(vec![ChatMessage {
             from_user: false,
@@ -239,7 +239,7 @@ pub fn answer_chat_query(state: &AppState, query: &str) -> (&'static str, String
         }
         Err(_) => (
             "Cafe Engine",
-            "I couldn't match a live POS intent, and no llama2.c .bin checkpoint is loaded yet. Try asking about: menu, sold out, online orders, drafts, kitchen ready, today sales, branch range, or an order # like ORD-1041 — or load a .bin model below for offline micro-llm generation.".to_owned(),
+            "I couldn't match a live POS intent, and no llama2.c .bin checkpoint is loaded yet. Try asking about: menu, sold out, online orders, drafts, kitchen ready, today sales, branch range, or an order # like ORD-1001 — or load a .bin model below for offline micro-llm generation.".to_owned(),
         ),
     }
 }
@@ -351,7 +351,7 @@ pub fn render_chatbot_card(ui: &mut Ui, state: &mut AppState, p: &Palette) {
                 ("Kitchen Ready", "kitchen ready"),
                 ("Today Sales", "today sales"),
                 ("Branch Range", "branch range"),
-                ("Track ORD-1041", "track ORD-1041"),
+                ("Track ORD-1001", "track ORD-1001"),
             ] {
                 if chip_tab(ui, lbl, false, p).clicked() {
                     pending_send = Some(q.to_owned());

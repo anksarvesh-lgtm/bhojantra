@@ -94,6 +94,41 @@ pub fn format_fy_invoice_no(outlet_code: &str, biz_date: NaiveDate, serial: u64)
     format!("{clean}-{}-{serial:06}", india_fy_code(biz_date))
 }
 
+/// Validates a terminal/device ID used in offline temporary order references (`[A-Z0-9]{2,16}`).
+pub fn normalize_device_id(raw: &str) -> Result<String, &'static str> {
+    let clean: String = raw
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric())
+        .collect::<String>()
+        .to_ascii_uppercase();
+    if !(2..=16).contains(&clean.len()) {
+        return Err("INVALID_DEVICE_ID");
+    }
+    Ok(clean)
+}
+
+/// Formats a temporary offline order ID scoped by terminal device ID so two offline
+/// terminals never collide: `TMP-{OUTLET_CODE}-{DEVICE_ID}-{SEQ:06}`.
+pub fn format_temp_offline_id_with_device(
+    outlet_code: &str,
+    device_id: &str,
+    device_seq: u64,
+) -> Result<String, &'static str> {
+    let outlet: String = outlet_code
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric())
+        .collect::<String>()
+        .to_ascii_uppercase();
+    if outlet.is_empty() || outlet.len() > 12 {
+        return Err("INVALID_OUTLET_CODE");
+    }
+    let dev = normalize_device_id(device_id)?;
+    if device_seq == 0 {
+        return Err("INVALID_DEVICE_SEQ");
+    }
+    Ok(format!("{TEMP_OFFLINE_PREFIX}{outlet}-{dev}-{device_seq:06}"))
+}
+
 /// Formats a temporary offline order ID reconciled atomically upon sync.
 pub fn format_temp_offline_id(outlet_code: &str, device_seq: u64) -> String {
     let clean: String = outlet_code
@@ -447,6 +482,18 @@ mod tests {
         assert_eq!(bd, NaiveDate::from_ymd_opt(2026, 12, 29).unwrap());
         assert_eq!(format_fy_invoice_no("BJ-03", bd, 42), "BJ03-2627-000042");
         assert_eq!(format_temp_offline_id("BJ-01", 7), "TMP-BJ01-000007");
+        assert_eq!(
+            format_temp_offline_id_with_device("BJ-01", "pos-02", 7).unwrap(),
+            "TMP-BJ01-POS02-000007"
+        );
+        assert_eq!(
+            format_temp_offline_id_with_device("BJ-01", "a", 1),
+            Err("INVALID_DEVICE_ID")
+        );
+        assert_ne!(
+            format_temp_offline_id_with_device("BJ-01", "POS01", 1).unwrap(),
+            format_temp_offline_id_with_device("BJ-01", "POS02", 1).unwrap()
+        );
     }
 
     #[test]

@@ -1,6 +1,6 @@
 # BHOJANTRA Console Brand Banner (Win32 console colors - safe on cmd.exe & Windows Terminal)
 param(
-    [string]$Version = "1.1.0",
+    [string]$Version = "1.1.1",
     [string]$Subtitle = "Windows Installer"
 )
 

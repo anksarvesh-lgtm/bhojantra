@@ -540,14 +540,13 @@ impl Default for AppState {
 impl AppState {
     pub fn new() -> Self {
         let prods = sample::products();
-        let ords = sample::orders(&prods);
         let mut s = Self {
             app_profile: crate::app_suite::AppProfile::FullSuite,
             kitchen_url_input: String::new(),
             kitchen_url_verified: false,
             kitchen_url_error: None,
             kitchen_allowed_hashes: vec![crate::security::hex_encode(&crate::security::sha256(b"kds-live-9a4e2c"))],
-            face_emp_input: "EMP-104".into(),
+            face_emp_input: String::new(),
             face_name_input: String::new(),
             face_email_input: String::new(),
             face_mobile_input: String::new(),
@@ -577,18 +576,18 @@ impl AppState {
             kiosk_new_pin_input: String::new(),
             kiosk_forbidden_csv: "taskmgr, cmd, powershell, anydesk, teamviewer, obs, terminal".into(),
             service_hub_probe: Vec::new(),
-            authenticated: true,
+            authenticated: false,
             screen_locked: false,
             kds_unlocked: true,
             kds_pin_input: String::new(),
-            user_name: "Alex Morgan".into(),
+            user_name: "Founder".into(),
             user_email: crate::brand::DEFAULT_OWNER_EMAIL.into(),
             active_role: Role::Founder,
             auth_tab: AuthTab::StaffLogin,
             login_email: crate::brand::DEFAULT_OWNER_EMAIL.into(),
             login_password: String::new(),
             login_pin_code: String::new(),
-            login_emp_id: "EMP-104".into(),
+            login_emp_id: String::new(),
             invite_code: String::new(),
             invite_name: String::new(),
             totp_code: String::new(),
@@ -626,27 +625,27 @@ impl AppState {
             split_secondary_method: PaymentMethod::Cash,
             split_primary_amount: String::new(),
 
-            staff_checked_in: true,
-            staff_check_in_label: "07:56 IST • Outlet QR (18m)".into(),
-            staff_lat_input: "26.7607".into(),
-            staff_lng_input: "83.3733".into(),
+            staff_checked_in: false,
+            staff_check_in_label: "Not checked in".into(),
+            staff_lat_input: String::new(),
+            staff_lng_input: String::new(),
             staff_qr_input: String::new(),
-            leave_from: "2027-01-12".into(),
-            leave_to: "2027-01-13".into(),
+            leave_from: String::new(),
+            leave_to: String::new(),
             leave_reason: String::new(),
             bug_summary: String::new(),
             onboarding_form: OnboardingDraft {
-                id: 90,
-                emp_code: "EMP-104".into(),
-                full_name: "Sora Tanaka".into(),
-                phone: "+1 555 219 0088".into(),
+                id: 0,
+                emp_code: String::new(),
+                full_name: String::new(),
+                phone: String::new(),
                 id_type: "National ID".into(),
-                id_last4: "3319".into(),
-                bank_name: "BHOJANTRA Demo Bank".into(),
-                bank_last4: "6401".into(),
-                emergency_contact: "+1 555 219 0099".into(),
-                face_consent: true,
-                policy_accepted: true,
+                id_last4: String::new(),
+                bank_name: String::new(),
+                bank_last4: String::new(),
+                emergency_contact: String::new(),
+                face_consent: false,
+                policy_accepted: false,
                 status: ApprovalStatus::Pending,
             },
             show_onboarding_wizard: false,
@@ -664,15 +663,15 @@ impl AppState {
             draft_res_phone: String::new(),
             draft_res_room_idx: 0,
             draft_res_source_idx: 0,
-            draft_transfer_from: "BJ-02 North".into(),
-            draft_transfer_to: "BJ-01 Main".into(),
-            draft_transfer_item: "Arabica Espresso Beans".into(),
-            draft_transfer_qty: "2.0".into(),
+            draft_transfer_from: String::new(),
+            draft_transfer_to: String::new(),
+            draft_transfer_item: String::new(),
+            draft_transfer_qty: String::new(),
             draft_task_title: String::new(),
             draft_task_due: "20:00".into(),
             draft_perm_input: String::new(),
-            draft_comms_recipient: "guest@example.com".into(),
-            draft_comms_subject: "Test Receipt Dispatch".into(),
+            draft_comms_recipient: String::new(),
+            draft_comms_subject: String::new(),
             draft_refund_amount: String::new(),
             draft_printer_target: "192.168.1.50:9100".into(),
             draft_snapshot_json: String::new(),
@@ -691,11 +690,11 @@ impl AppState {
 
             categories: sample::categories(),
             products: prods,
-            coupons: sample::coupons(),
-            customers: sample::customers(),
+            coupons: Vec::new(),
+            customers: Vec::new(),
             customer_memories: crate::customer_memory::load_default(),
             last_recalled_phone: String::new(),
-            pickup_points: sample::pickup_points(),
+            pickup_points: Vec::new(),
             selected_category_id: None,
             selected_pickup_idx: 0,
             pos_search: String::new(),
@@ -707,7 +706,7 @@ impl AppState {
             pending_whatsapp_bills: Vec::new(),
             cart_delivery_addr: String::new(),
             cart_delivery_rider: String::new(),
-            cart_delivery_fee: "2.50".into(),
+            cart_delivery_fee: "0".into(),
             cart_coupon_input: String::new(),
             cart_note: String::new(),
             cart_discount_input: "0".into(),
@@ -738,83 +737,74 @@ impl AppState {
             },
             rbac_policy: crate::rbac::RbacPolicy::default(),
             tables: sample::tables(),
-            guest_rooms: sample::guest_rooms(),
+            guest_rooms: Vec::new(),
             booking_sources: sample::booking_sources(),
             reservation_statuses: sample::reservation_statuses(),
-            reservations: sample::reservations(),
-            orders: ords,
+            reservations: Vec::new(),
+            orders: Vec::new(),
             kds_filter: KdsQueueFilter::All,
             kds_compact: false,
             orders_search: String::new(),
             orders_pay_filter: None,
-            cashbook: sample::cashbook(),
-            cash_closings: vec![CashDayClosing {
-                id: 1,
-                outlet_id: "out-main".into(),
-                date: "2026-12-29".into(),
-                opening: 250.0,
-                sales: 812.0,
-                expenses: 65.0,
-                refunds: 15.0,
-                deposits: 700.0,
-                expected: 282.0,
-                counted: 280.0,
-                variance: -2.0,
-                closed_by: "Samira Shah".into(),
-                locked: true,
-            }],
+            cashbook: CashBookState {
+                is_open: false,
+                day_locked: false,
+                register_code: "REG-01".into(),
+                opened_at: String::new(),
+                opening_float: 0.0,
+                cash_sales: 0.0,
+                card_sales: 0.0,
+                upi_sales: 0.0,
+                swiggy_sales: 0.0,
+                zomato_sales: 0.0,
+                wallet_sales: 0.0,
+                counted_cash_input: String::new(),
+                variance_note: String::new(),
+                entries: Vec::new(),
+            },
+            cash_closings: Vec::new(),
             expense_types: sample::expense_types(),
-            ingredients: sample::ingredients(),
-            suppliers: sample::suppliers(),
-            stock_movements: sample::stock_movements(),
-            stock_transfers: sample::stock_transfers(),
-            purchase_orders: sample::purchase_orders(),
-            ledger: sample::ledger(),
-            budgets: sample::budgets(),
-            party_invoices: sample::party_invoices(),
-            period_locks: vec![PeriodLock { period: "2026-11".into(), outlet_id: "out-main".into(), locked_by: "Alex Morgan".into(), locked_at: "2026-12-02 10:00".into() }],
-            franchise_partners: sample::franchise_partners(),
-            franchise_agreements: sample::franchise_agreements(),
-            franchise_leads: sample::franchise_leads(),
-            royalty_runs: sample::royalty_runs(),
-            employees: sample::employees(),
+            ingredients: Vec::new(),
+            suppliers: Vec::new(),
+            stock_movements: Vec::new(),
+            stock_transfers: Vec::new(),
+            purchase_orders: Vec::new(),
+            ledger: Vec::new(),
+            budgets: Vec::new(),
+            party_invoices: Vec::new(),
+            period_locks: Vec::new(),
+            franchise_partners: Vec::new(),
+            franchise_agreements: Vec::new(),
+            franchise_leads: Vec::new(),
+            royalty_runs: Vec::new(),
+            employees: Vec::new(),
             shift_rules: sample::shift_rules(),
-            attendance_logs: sample::attendance_logs(),
-            staff_warnings: sample::staff_warnings(),
-            payroll_runs: sample::payroll_runs(),
-            onboarding_drafts: sample::onboarding_drafts(),
-            trusted_devices: sample::trusted_devices(),
+            attendance_logs: Vec::new(),
+            staff_warnings: Vec::new(),
+            payroll_runs: Vec::new(),
+            onboarding_drafts: Vec::new(),
+            trusted_devices: Vec::new(),
             role_policies: sample::role_policies(),
             task_templates: sample::task_templates(),
-            tasks: sample::tasks(),
-            leaves: sample::leaves(),
-            approvals: sample::approvals(),
-            audit_logs: sample::audit_logs(),
-            qr_events: sample::qr_events(),
-            realtime_events: vec![RealtimeEvent { seq: 1, outlet_id: "out-main".into(), topic: "kds.sync".into(), payload: "Connected to live order board".into(), time: "17:15".into() }],
-            notifications: sample::notifications(),
-            stock_alerts: sample::stock_alerts(),
+            tasks: Vec::new(),
+            leaves: Vec::new(),
+            approvals: Vec::new(),
+            audit_logs: Vec::new(),
+            qr_events: Vec::new(),
+            realtime_events: Vec::new(),
+            notifications: Vec::new(),
+            stock_alerts: Vec::new(),
             comms: sample::comms(),
             message_templates: sample::message_templates(),
-            outbox: sample::outbox(),
+            outbox: Vec::new(),
             languages: sample::languages(),
             print_queue: PrintQueue::new(),
-            backups: sample::backups(),
+            backups: Vec::new(),
 
-            next_id: 900,
+            next_id: 1,
             pin_seed: 482_915,
             toasts: Vec::new(),
         };
-        if let Some(p) = s.products.first().cloned() {
-            s.add_to_cart(&p, None);
-        }
-        if let Some(p) = s.products.get(3).cloned() {
-            s.add_to_cart(&p, None);
-            s.add_to_cart(&p, None);
-        }
-        s.print_queue.enqueue("out-main", PrintJobKind::KotKitchen, "Counter Thermal 80", "K-41", 218, "17:08");
-        let first_job = s.print_queue.jobs[0].id;
-        s.print_queue.mark_printed(first_job);
         s.staff_qr_input = s.live_attendance_qr();
         s
     }
@@ -3634,8 +3624,70 @@ mod tests {
     }
 
     #[test]
+    fn fresh_app_state_has_no_demo_data() {
+        let s = AppState::new();
+        assert!(!s.settings.demo_mode);
+        assert!(!s.onboarding_completed);
+        assert!(!s.authenticated);
+        assert_eq!(s.outlets.len(), 3);
+        assert_eq!(s.categories.len(), 4);
+        assert_eq!(s.products.len(), 10);
+        assert!(s.tables.iter().all(|t| !t.is_booked && t.seating_pin.is_none()));
+        assert!(s.orders.is_empty());
+        assert!(s.customers.is_empty());
+        assert!(s.pickup_points.is_empty());
+        assert!(s.guest_rooms.is_empty());
+        assert!(s.reservations.is_empty());
+        assert!(s.coupons.is_empty());
+        assert!(!s.cashbook.is_open && s.cashbook.entries.is_empty() && s.cashbook.cash_sales == 0.0);
+        assert!(s.cash_closings.is_empty());
+        assert!(s.ingredients.is_empty());
+        assert!(s.suppliers.is_empty());
+        assert!(s.stock_movements.is_empty());
+        assert!(s.stock_transfers.is_empty());
+        assert!(s.purchase_orders.is_empty());
+        assert!(s.ledger.is_empty());
+        assert!(s.budgets.is_empty());
+        assert!(s.party_invoices.is_empty());
+        assert!(s.period_locks.is_empty());
+        assert!(s.franchise_partners.is_empty());
+        assert!(s.franchise_agreements.is_empty());
+        assert!(s.franchise_leads.is_empty());
+        assert!(s.royalty_runs.is_empty());
+        assert!(s.employees.is_empty());
+        assert!(s.attendance_logs.is_empty());
+        assert!(s.staff_warnings.is_empty());
+        assert!(s.payroll_runs.is_empty());
+        assert!(s.onboarding_drafts.is_empty());
+        assert!(s.trusted_devices.is_empty());
+        assert!(s.tasks.is_empty());
+        assert!(s.leaves.is_empty());
+        assert!(s.approvals.is_empty());
+        assert!(s.audit_logs.is_empty());
+        assert!(s.qr_events.is_empty());
+        assert!(s.realtime_events.is_empty());
+        assert!(s.notifications.is_empty());
+        assert!(s.stock_alerts.is_empty());
+        assert!(s.outbox.is_empty());
+        assert!(s.backups.is_empty());
+        assert!(s.cart.is_empty());
+        assert!(s.print_queue.jobs.is_empty());
+        assert!(s.founder_hub.daily_sheets.is_empty());
+        assert!(s.founder_hub.outlet_audits.is_empty());
+        assert!(s.founder_hub.agreements.is_empty());
+        assert!(s.founder_hub.r2_objects.is_empty());
+        assert!(s.staff_suite.kds_users.is_empty());
+        assert!(s.staff_suite.staff_accounts.is_empty());
+        assert!(s.staff_suite.invites.is_empty());
+        assert!(s.staff_suite.blind_cash_counts.is_empty());
+        assert!(s.staff_suite.salary_reports.is_empty());
+    }
+
+    #[test]
     fn split_bill_and_non_cash_refund_spare_drawer() {
         let mut s = AppState::new();
+        let p0 = s.products[0].clone();
+        s.add_to_cart(&p0, None);
         let before_cash = s.cashbook.cash_sales;
         let before_upi = s.cashbook.upi_sales;
         s.show_split_bill = true;
@@ -3675,6 +3727,8 @@ mod tests {
     #[test]
     fn attendance_geofence_stock_transfer_and_snapshot_roundtrip() {
         let mut s = AppState::new();
+        s.orders = sample::orders(&s.products);
+        s.stock_transfers = sample::stock_transfers();
         s.staff_lat_input = "26.7486".into();
         s.staff_lng_input = "83.3806".into();
         s.staff_qr_input = s.live_attendance_qr();
@@ -3844,7 +3898,8 @@ fn nav_history_and_back_button_across_all_apps() {
     #[test]
     fn online_orders_accept_pay_deliver_and_filter() {
         let mut s = AppState::new();
-        // Existing sample QR order ORD-1041 starts Pending acceptance.
+        s.orders = vec![sample::orders(&s.products)[0].clone()];
+        // Seeded QR order ORD-1041 starts Pending acceptance.
         assert_eq!(s.unaccepted_online_orders_count(), 1);
         let qr_id = s.online_orders()[0].id;
         let mut wa_ord = s.online_orders()[0].clone();
@@ -3879,6 +3934,7 @@ fn nav_history_and_back_button_across_all_apps() {
     #[test]
     fn unpaid_orders_cannot_be_delivered_or_completed() {
         let mut s = AppState::new();
+        s.orders = vec![sample::orders(&s.products)[0].clone()];
         let oid = s.online_orders()[0].id;
         assert!(!s.orders.iter().find(|o| o.id == oid).unwrap().paid);
 

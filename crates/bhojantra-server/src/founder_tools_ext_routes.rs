@@ -231,54 +231,17 @@ pub struct FounderToolsExtState {
 
 impl Default for FounderToolsExtState {
     fn default() -> Self {
-        let mut agreements = BTreeMap::new();
-        agreements.insert(
-            "agr-flagship-lease".to_owned(),
-            AgreementRow {
-                id: "agr-flagship-lease".to_owned(),
-                outlet_id: "out-main".to_owned(),
-                kind: "lease".to_owned(),
-                party_name: "Central Plaza Properties".to_owned(),
-                reference_no: "LEASE-BJ01-2026".to_owned(),
-                start_date: "2026-04-01".to_owned(),
-                end_date: "2029-03-31".to_owned(),
-                fee_paise: 4_500_000,
-                status: "active".to_owned(),
-                r2_object_id: None,
-                notes: "3-year flagship lease".to_owned(),
-                updated_unix: 0,
-            },
-        );
-        let mut onboarding_records = BTreeMap::new();
-        onboarding_records.insert(
-            "onb-201".to_owned(),
-            OnboardingRecordRow {
-                id: "onb-201".to_owned(),
-                emp_code: "EMP-201".to_owned(),
-                full_name: "Kiran Das".to_owned(),
-                outlet_id: "out-north".to_owned(),
-                role: "Manager".to_owned(),
-                phone: "+91 98765 00201".to_owned(),
-                id_type: "PAN".to_owned(),
-                id_last4: "482F".to_owned(),
-                bank_name: "SBI".to_owned(),
-                bank_last4: "9012".to_owned(),
-                status: "pending".to_owned(),
-                decided_by: None,
-                created_unix: 0,
-            },
-        );
         Self {
             daily_sheets: BTreeMap::new(),
             daily_ops_logs: Vec::new(),
             r2_objects: BTreeMap::new(),
             outlet_audits: BTreeMap::new(),
-            agreements,
+            agreements: BTreeMap::new(),
             staff_requests: BTreeMap::new(),
             control_center: ControlCenterConfig::default(),
             receipt_branding: ReceiptBrandingConfig::default(),
             profiles: BTreeMap::new(),
-            onboarding_records,
+            onboarding_records: BTreeMap::new(),
         }
     }
 }

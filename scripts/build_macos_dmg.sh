@@ -16,7 +16,7 @@ cargo build --release -p bhojantra-macos -p bhojantra-server -p bhojantra-print
 
 APP="$REPO_ROOT/dist/BHOJANTRA.app"
 BIN_DIR="$REPO_ROOT/dist/bin"
-DMG="$REPO_ROOT/dist/BHOJANTRA-1.1.0-arm64.dmg"
+DMG="$REPO_ROOT/dist/BHOJANTRA-1.1.1-arm64.dmg"
 RW_DMG="$REPO_ROOT/dist/BHOJANTRA-rw.dmg"
 STAGE="$REPO_ROOT/dist/dmg-stage"
 ENTITLEMENTS="$REPO_ROOT/apps/macos/entitlements.plist"
@@ -25,7 +25,7 @@ if [ ! -f "$DMG_BG" ]; then
   DMG_BG="$REPO_ROOT/assets/branding/dmg-background.png"
 fi
 DMG_BG_NAME="$(basename "$DMG_BG")"
-VOL_NAME="BHOJANTRA 1.1.0"
+VOL_NAME="BHOJANTRA 1.1.1"
 
 rm -rf "$APP" "$STAGE" "$DMG" "$RW_DMG"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$BIN_DIR"

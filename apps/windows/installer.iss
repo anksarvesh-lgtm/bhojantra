@@ -4,13 +4,13 @@
 ; QHD animated wallpaper, adapters, and open-source notices into one easy setup .exe.
 ;
 ; Build on Windows:
-;   iscc /DAppVersion=1.1.0 /DSourceDir=..\..\dist\BHOJANTRA-1.1.0-windows-x64 /DOutputDir=..\..\dist installer.iss
+;   iscc /DAppVersion=1.1.1 /DSourceDir=..\..\dist\BHOJANTRA-1.1.1-windows-x64 /DOutputDir=..\..\dist installer.iss
 
 #ifndef AppVersion
-  #define AppVersion "1.1.0"
+  #define AppVersion "1.1.1"
 #endif
 #ifndef SourceDir
-  #define SourceDir "..\..\dist\BHOJANTRA-1.1.0-windows-x64"
+  #define SourceDir "..\..\dist\BHOJANTRA-1.1.1-windows-x64"
 #endif
 #ifndef OutputDir
   #define OutputDir "..\..\dist"

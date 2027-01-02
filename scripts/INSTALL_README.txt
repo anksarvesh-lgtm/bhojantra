@@ -1,4 +1,4 @@
-BHOJANTRA v1.1.0 - Portable Windows x64 Suite
+BHOJANTRA v1.1.1 - Portable Windows x64 Suite
 ===============================================
 
 How to install (1 click):

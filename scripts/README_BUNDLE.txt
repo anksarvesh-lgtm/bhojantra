@@ -15,7 +15,7 @@ What INSTALL_ALL.cmd does automatically:
     %USERPROFILE%\BHOJANTRA\source\
 - Copies Android APKs (when included in the bundle) to:
     %USERPROFILE%\BHOJANTRA\android-apks\
-- Installs BHOJANTRA-Setup-1.1.0-x64.exe (no Admin prompt needed by default)
+- Installs BHOJANTRA-Setup-1.1.1-x64.exe (no Admin prompt needed by default)
   with Desktop & Start Menu shortcuts and launches the app.
 
 Optional flags in Command Prompt (cmd.exe):

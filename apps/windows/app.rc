@@ -2,8 +2,8 @@
 1 ICON "bhojantra.ico"
 
 1 VERSIONINFO
-FILEVERSION 1,1,0,0
-PRODUCTVERSION 1,1,0,0
+FILEVERSION 1,1,1,0
+PRODUCTVERSION 1,1,1,0
 FILEFLAGSMASK 0x3fL
 FILEFLAGS 0x0L
 FILEOS 0x40004L
@@ -16,12 +16,12 @@ BEGIN
         BEGIN
             VALUE "CompanyName", "Agrigence\0"
             VALUE "FileDescription", "Campus wali coffee — Bhojanantra app by Agrigence\0"
-            VALUE "FileVersion", "1.1.0.0\0"
+            VALUE "FileVersion", "1.1.1.0\0"
             VALUE "InternalName", "bhojantra-windows\0"
             VALUE "LegalCopyright", "Campus wali coffee | Bhojanantra app by Agrigence | Help & Report: info@agrigence.in | Copyright (c) 2026 Agrigence\0"
             VALUE "OriginalFilename", "bhojantra-windows.exe\0"
             VALUE "ProductName", "Campus wali coffee\0"
-            VALUE "ProductVersion", "1.1.0.0\0"
+            VALUE "ProductVersion", "1.1.1.0\0"
         END
     END
     BLOCK "VarFileInfo"

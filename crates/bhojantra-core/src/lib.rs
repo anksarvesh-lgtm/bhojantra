@@ -10,6 +10,7 @@ pub mod app_suite;
 pub mod attendance_qr;
 pub mod bill_template;
 pub mod brand;
+pub mod cloud_sync;
 pub mod customer_memory;
 pub mod erp_phase4;
 pub mod export;

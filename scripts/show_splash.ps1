@@ -4,7 +4,7 @@
 param(
     [string]$StatusFile = "",
     [string]$LogoPath = "",
-    [string]$Version = "1.1.0",
+    [string]$Version = "1.1.1",
     [string]$Subtitle = "Hospitality Suite Installer"
 )
 
